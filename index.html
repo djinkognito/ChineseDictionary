@@ -531,6 +531,20 @@ h1 {
         grid-template-columns: 1fr;
     }
 }
+ .mode-buttons{flex-wrap:wrap}
+#reading{color:white;line-height:1.6}
+#reading .bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+#reading :is(button,input,select){padding:9px;border:0;border-radius:8px;max-width:100%;font-size:16px;box-sizing:border-box}
+#reading button{background:#eeeaff;color:#372c86;cursor:pointer}
+#reading button:disabled{opacity:.45}
+#reading article{background:white;color:#171435;border-radius:14px;margin:14px 0;padding:18px;overflow-wrap:anywhere}
+#reading article div{font-size:26px;margin:10px 0}
+#reading article div button{background:transparent;color:#254cb1;padding:0;font:inherit}
+#reading article div button:hover{background:#ffe39a}
+#reading article p{color:#075f60;font-size:19px;margin:6px 0}
+#reading output:not(:empty){display:block;background:#fff3ce;padding:10px}
+#reading audio{max-width:100%}
+#notice{color:#ffd485}
 </style>
 </head>
 
@@ -545,6 +559,7 @@ h1 {
 <div class="mode-buttons">
     <button id="dictionaryModeBtn">Dictionary</button>
     <button id="browseModeBtn">Browse Topics</button>
+    <button id="readBtn">Reading 阅读</button>
     <button id="flashcardModeBtn">Flashcards</button>
 </div>
 
@@ -552,6 +567,20 @@ h1 {
      DICTIONARY MODE
      Search vocabulary and filter results by parent topic.
      ===================================================== -->
+<section id="reading" style="display:none">
+<h2>Reading · 阅读</h2>
+<p>Choose a published transcript or import a private copy. Stars and progress stay in this browser. Attach audio for playback.</p>
+<div class="bar"><select id=rl aria-label="Reading library"></select><button id=retryLib>Reload library</button></div>
+<details><summary>Import a private reading</summary><label>Import JSON <input type=file id=ri accept=".json"></label></details>
+<div id=notice role=status></div>
+<div id=rbody hidden>
+<div class=bar><label>Audio <input type=file id=ra accept="audio/*,.m4a"></label><audio controls id=player></audio></div>
+<div class=bar><input id=rq placeholder="Search this reading"><label><input type=checkbox checked id=rp> Pinyin</label><label><input type=checkbox checked id=re> English</label><label><input type=checkbox id=rs> ★ Saved</label></div>
+<div class=bar><select id=rateR aria-label="Speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option></select><select id=repeatR aria-label="Repeat"><option value=1>Play once</option><option value=3>3 plays</option><option value=5>5 plays</option></select><button id=rStop>Stop</button><button id=rExport>Export ★ to Anki</button></div>
+<p>Tap a Chinese word to check your dictionary. Tap a time to practice the passage. Playback boundaries are approximate.</p>
+<div class=bar><button id=rPrev>← Back</button><select id=rPages aria-label="Page"></select><button id=rNext>Next →</button></div>
+<div id=rList></div><button id=rMore>Next page →</button>
+</div></section>
 <div id="dictionarySection">
     <div class="search-container">
         <div class="search-row">
@@ -705,7 +734,7 @@ async function load() {
     const res = await fetch(SHEET_URL);
     const text = await res.text();
 
-    dictionary = parseCSV(text);
+    dictionary = parseCSV(text); window.refreshReading();
 
     allCards = dictionary.map((d, i) => ({
         id: i + "",
@@ -943,6 +972,7 @@ function studyCurrentTopic() {
 
 /* Shows one main app section and hides the other two */
 function showSection(section) {
+    document.getElementById("reading").style.display = section === "reading" ? "block" : "none";
     document.getElementById("dictionarySection").style.display = section === "dictionary" ? "block" : "none";
     document.getElementById("browseSection").style.display = section === "browse" ? "block" : "none";
     document.getElementById("flashcardSection").style.display = section === "flashcards" ? "block" : "none";
@@ -1391,8 +1421,137 @@ document.addEventListener("keydown", e => {
     }
 });
 
+;(()=>{
+const $=id=>document.getElementById(id), a=$('player'), esc=escapeHTML, key='sj.reader.v1.',msg=s=>$('notice').textContent=s
+let books=[],book,pg=0,src='',end=null,timer,left,start,idx=new Map()
+function store(k,v){try{localStorage.setItem(key+k,JSON.stringify(v))}catch{msg('Storage full or disabled. Changes are temporary. Keep the original JSON.')}}
+function validate(o){
+ if(typeof o?.title!=='string'||!o.title.trim()||!Array.isArray(o.passages)||!o.passages.length||o.passages.length>20000)throw Error('Expected a title and 1–20,000 passages.')
+ let prev=-1
+ for(const p of o.passages){
+ if(!Number.isFinite(p.startSeconds)||p.startSeconds<prev||typeof p.hanzi!=='string'||!p.hanzi.trim()||typeof p.pinyin!=='string'||typeof p.english!=='string')throw Error('Check Hanzi, Pinyin, English and chronological startSeconds.')
+ prev=p.startSeconds
+ }
+ return o
+}
+function stop(){clearTimeout(timer);end=null;a.pause()}
+$('rStop').onclick=stop
+$('readBtn').onclick=()=>{showSection('reading');if(book)draw()}
+new MutationObserver(()=>{if($('reading').style.display==='none')stop()}).observe($('reading'),{attributes:true,attributeFilter:['style']})
+function openBook(i,entry=books[i]){
+ ++request;active=String(i);
+ stop();a.removeAttribute('src');a.load();URL.revokeObjectURL(src);src='';$('ra').value=''
+ book=entry;$('rl').value=i;$('rq').value='';$('rs').checked=false;$('rbody').hidden=false;pg=Number(get('p'+i,0))||0;store('last',i);draw()
+}
+function add(o){$('rl').add(new Option('Private · '+o.title,books.length));books.push(o)}
+const hosted=new Map()
+let active='',request=0
+function get(k,d){try{return JSON.parse(localStorage.getItem(key+k))??d}catch{return d}}
+async function readJSON(file){
+ const response=await fetch('./readings/'+file,{cache:'no-cache'})
+ if(!response.ok)throw Error('HTTP '+response.status)
+ return response.json()
+}
+async function choose(id){
+ const ticket=++request
+ if(!hosted.has(id)){openBook(Number(id));return}
+ const item=hosted.get(id)
+ msg('Loading '+item.title+'…')
+ try{
+  const o=validate(await readJSON(item.file))
+  if(ticket!==request)return
+  const stars=get('stars.'+id,[])
+  openBook(id,{...o,stars:Array.isArray(stars)?stars.filter(i=>Number.isInteger(i)&&o.passages[i]):[]})
+  msg('')
+ }catch{
+  if(ticket!==request)return
+  $('rl').value=active
+  msg('Could not open '+item.file+'. Check the filename in readings/library.json or import a local copy.')
+ }
+}
+async function catalog(){
+ const last=String(get('last',0))
+ if(books.length)openBook(books[last]?Number(last):0)
+ const ticket=request
+ try{
+  const data=await readJSON('library.json')
+  if(!Array.isArray(data)||!data.length)throw Error()
+  for(const item of data){
+   if(!item||typeof item.title!=='string'||!/^[-a-zA-Z0-9_]+$/.test(item.id)||!item.id||!/^[-a-zA-Z0-9_]+\.json$/.test(item.file))continue
+   const id='web-'+item.id
+   if(hosted.has(id))continue
+   hosted.set(id,item)
+   $('rl').add(new Option(item.title,id))
+  }
+  if(!hosted.size)throw Error()
+  if(ticket===request && (!book||hosted.has(last)))await choose(hosted.has(last)?last:hosted.keys().next().value)
+ }catch{msg('Online library unavailable. Open the deployed site or import a JSON file below.')}
+}
+$('rl').onchange=()=>choose($('rl').value)
+$('retryLib').onclick=()=>location.reload()
+
+$('ri').onchange=async ev=>{
+ const f=ev.target.files[0];if(!f)return
+ try{
+ if(f.size>8000000)throw Error('Choose a JSON file under 8 MB.')
+ const o=validate(JSON.parse(await f.text()));msg('')
+ let i=books.findIndex(b=>b.title===o.title&&JSON.stringify(b.passages)===JSON.stringify(o.passages))
+ if(i<0){i=books.length;add({title:o.title,passages:o.passages,stars:[]});store('books',books)}
+ openBook(i)
+ }catch(e){msg('Import failed. '+e.message)}ev.target.value=''
+}
+$('ra').onchange=()=>{let f=$('ra').files[0];if(f){stop();URL.revokeObjectURL(src);a.src=src=URL.createObjectURL(f)}}
+function speed(){a.playbackRate=+$('rateR').value}
+$('rateR').onchange=speed;a.onloadedmetadata=speed
+function play(){a.currentTime=start;speed();a.play().catch(()=>msg('Check the selected audio file.'))}
+function clip(i){
+ stop();if(!src){msg('Choose the matching audio file above first.');$('ra').click();return}
+ start=book.passages[i].startSeconds;end=book.passages[i+1]?.startSeconds??a.duration;left=+$('repeatR').value;play()
+}
+function finish(){if(end===null)return;a.pause();if(--left>0)timer=setTimeout(play,1500);else end=null}
+a.onended=finish;setInterval(()=>{if(end!==null&&!a.paused&&a.currentTime>=end)finish()},45)
+function toggle(i){book.stars=book.stars.includes(i)?book.stars.filter(n=>n!==i):[...book.stars,i];if(hosted.has(active))store('stars.'+active,book.stars);else store('books',books);draw()}
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s]/g,'')
+function draw(){
+ if(!book)return
+ idx.clear();for(let d of dictionary)if(d.hanzi)idx.set(d.hanzi,d)
+ const term=normalize($('rq').value),filtered=term||$('rs').checked
+ let ids=book.passages.map((p,i)=>i).filter(i=>{let p=book.passages[i];return (!$('rs').checked||book.stars.includes(i))&&(!term||normalize(p.hanzi+p.pinyin+p.english).includes(term))})
+ let n=Math.ceil(ids.length/15);pg=Math.max(0,Math.min(pg,n-1))
+ if(!filtered)store('p'+active,pg)
+ $('rPages').replaceChildren();for(let j=0;j<n;j++)$('rPages').add(new Option((j+1)+' / '+n+' · '+(book.passages[ids[j*15]].timestamp||ids[j*15]+1),j))
+ $('rPages').value=pg;$('rPrev').disabled=!pg;$('rNext').disabled=$('rMore').disabled=pg+1>=n
+ let list=$('rList');list.textContent=n?'':'No matching passages.'
+ for(let i of ids.slice(pg*15,pg*15+15)){
+ let p=book.passages[i],el=document.createElement('article')
+ el.innerHTML='<button>▶ '+esc(p.timestamp||p.startSeconds+'s')+'</button> <button aria-label="Save passage">'+(book.stars.includes(i)?'★':'☆')+'</button><div lang=zh></div><output></output>'+($('rp').checked?'<p>'+esc(p.pinyin)+'</p>':'')+($('re').checked?'<aside>'+esc(p.english)+'</aside>':'')
+ el.children[0].onclick=()=>clip(i);el.children[1].onclick=()=>toggle(i)
+ let t=p.hanzi
+ while(t){
+ let len=Math.min(12,t.length);while(len>1&&!idx.has(t.slice(0,len)))len--
+ let w=t.slice(0,len);t=t.slice(len);let d=idx.get(w)
+ if(!d){el.children[2].append(w);continue}
+ let b=document.createElement('button');b.textContent=w;b.onclick=()=>{el.children[3].textContent=w+' · '+d.pinyin+' · '+d.english};el.children[2].append(b)
+ }
+ list.append(el)
+ }
+}
+$('rExport').onclick=()=>{
+ if(!book.stars.length)return msg('Star a passage before exporting.')
+ let clean=s=>esc(s).replace(/[\r\n\t]/g,' ')
+ let data=book.stars.slice().sort((a,b)=>a-b).map(i=>{let p=book.passages[i];return clean(p.hanzi)+'\t'+clean(p.pinyin)+'<br>'+clean(p.english)}).join('\n')
+ let l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['#separator:tab\n#html:true\n'+data]));l.download='Reading-Anki.txt';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000)
+}
+$('rPrev').onclick=()=>{pg--;draw()};$('rNext').onclick=()=>{pg++;draw()};$('rMore').onclick=()=>{$('rNext').click();$('rPages').scrollIntoView()}
+$('rPages').onchange=()=>{pg=+$('rPages').value;draw()}
+$('rq').oninput=$('rs').onchange=()=>{pg=0;draw()};$('rp').onchange=$('re').onchange=draw
+try{for(let o of JSON.parse(localStorage.getItem(key+'books')||'[]'))add(validate(o));}catch{msg('Stored readings unavailable. Import your JSON again.')}
+window.refreshReading=draw;catalog()
+})()
+
 /* Start the application */
 load();
 </script>
 
 </body>
+</html>
