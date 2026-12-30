@@ -608,6 +608,12 @@ body.readMode{padding:8px 12px 80px}
  #studyRow #repeatR{width:70px}
  #studyRow>*{flex-grow:1}
 }
+#capture{margin-bottom:14px}
+#capture summary,.onlineOpen{cursor:pointer;color:#392f89;background:#ebeaff;border:0;border-radius:10px;padding:12px;font:16px system-ui}
+#capture label{display:block;margin:10px 0}
+#capture input,#capture textarea{display:block;width:100%;box-sizing:border-box;border-radius:7px;border:1px solid #aaa;padding:9px;font:16px system-ui}
+#wordRows .context{grid-column:1/-1;overflow-wrap:anywhere}
+#wordRows label,#wordFace{overflow-wrap:anywhere}
 </style>
 </head>
 
@@ -642,7 +648,7 @@ body.readMode{padding:8px 12px 80px}
 <div id=notice role=status></div>
 </div>
 <div id=rbody hidden><div id=rList></div><div id=rEnd></div></div></section>
-<div id="dictionarySection"><div style="text-align:center;margin-bottom:14px"><button class=openWords>My words · 生词本</button></div>
+<div id="dictionarySection"><div style="text-align:center;margin-bottom:14px"><button class=openWords>My words</button> <button class=onlineOpen>Online finds</button></div>
     <div class="search-container">
         <div class="search-row">
             <input id="searchInput"
@@ -656,7 +662,7 @@ body.readMode{padding:8px 12px 80px}
     </div>
 
     <div id="results">
-        <div class="no-results">Loading dictionary...</div>
+        
     </div>
 </div>
 
@@ -690,7 +696,7 @@ body.readMode{padding:8px 12px 80px}
      FLASHCARD MODE
      Runs category-based SRS review sessions.
      ===================================================== -->
-<div id="flashcardSection" style="display:none;"><div style="text-align:center;margin-bottom:14px"><button class=openWords>My words · 生词本</button></div>
+<div id="flashcardSection" style="display:none;"><div style="text-align:center;margin-bottom:14px"><button class=openWords>My words</button> <button class=onlineOpen>Online finds</button></div>
     <div class="flashcard-wrapper">
 
         <div class="flashcard-category-row">
@@ -758,8 +764,17 @@ body.readMode{padding:8px 12px 80px}
 </div>
 
 <dialog id=wordsDialog aria-label="My words">
-<header>My words · 生词本<form method=dialog><button>Close</button></form></header>
-<div id=wordList><input id=wordFind type=search placeholder="Search words or episodes">
+<header><span id=wordsTitle>My words · 生词本</span><form method=dialog><button>Close</button></form></header>
+<div id=wordList>
+<details hidden id=capture><summary>＋ Add an online find</summary>
+<form id=findForm>
+<label>Word or phrase<input id=cn required maxlength=500 lang=zh placeholder="Paste Chinese text"></label>
+<label>Pinyin (optional)<input id=pin maxlength=1000></label>
+<label>English meaning or study note<input id=meaning required maxlength=1500></label>
+<label>Source link (optional)<input type=url id=sourceURL placeholder="https://…" maxlength=3000></label>
+<label>Original caption or example (optional)<textarea id=exampleText rows=3 maxlength=5000></textarea></label>
+<nav><button type=submit>Save find</button><button type=button id=cancelFind>Cancel</button></nav>
+</form></details><input id=wordFind type=search placeholder="Search words or episodes">
 <nav><small id=wordCount></small><button id=wordClear>Clear selection</button></nav>
 <nav><button id=wordPlay>Study cards</button><button id=wordExport>Export to Anki</button></nav>
 <p>Check words for a custom set or study all matches. Saved on this browser.</p>
@@ -821,8 +836,7 @@ async function load() {
     buildSession();
     show(0);
 
-    document.getElementById("results").innerHTML =
-        '<div class="no-results">Start typing to search.</div>';
+    displayResults(search(document.getElementById("searchInput").value));
 }
 
 /* =========================================================
@@ -897,6 +911,7 @@ function parseCSV(csv) {
    ========================================================= */
 function search(query) {
     query = query.toLowerCase().trim();
+    if (!query) return [];
     const selectedCategory = document.getElementById("categoryFilter").value;
 
     return dictionary.filter(entry => {
@@ -918,8 +933,8 @@ function displayResults(results) {
 
     const selectedCategory = document.getElementById("categoryFilter").value;
 
-    if (!currentQuery && !selectedCategory) {
-        resultsDiv.innerHTML = '<div class="no-results">Start typing to search or select a topic.</div>';
+    if (!currentQuery) {
+        resultsDiv.replaceChildren();
         return;
     }
 
@@ -1026,7 +1041,7 @@ function showCategoryGrid() {
 /* Opens Dictionary mode with the current Browse topic selected */
 function filterDictionaryToCurrentTopic() {
     if (!currentTopic) return;
-    showSection("dictionary");
+    document.getElementById("dictionaryModeBtn").click();
     document.getElementById("categoryFilter").value = currentTopic;
     displayResults(search(document.getElementById("searchInput").value));
 }
@@ -1443,6 +1458,9 @@ document.getElementById("flashcardModeBtn").onclick = () => {
 };
 
 document.getElementById("dictionaryModeBtn").onclick = () => {
+    document.getElementById("searchInput").value="";
+    document.getElementById("categoryFilter").value="";
+    document.getElementById("results").replaceChildren();
     showSection("dictionary");
 };
 
@@ -1667,7 +1685,8 @@ const vocab=(()=>{
  const key='sj.words.v1',el=id=>document.getElementById(id),dlg=el('wordsDialog'),esc=escapeHTML
  let words=[],selected=new Set(),deck=[],at=0,flipped=false,storageOK=true,limit=50
  try{words=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(words))throw Error()}catch{storageOK=false;words=[]}
- const id=w=>JSON.stringify([w.hanzi,w.pinyin||'',w.english||''])
+ let online=false,editing=null
+ const id=w=>JSON.stringify([!!w.online,w.hanzi,w.pinyin||'',w.english||''])
  const has=w=>words.some(x=>id(x)===id(w))
  function save(next){
   try{if(!storageOK)throw Error();localStorage.setItem(key,JSON.stringify(next))}
@@ -1690,28 +1709,61 @@ const vocab=(()=>{
  function lookup(out,d,p,title){
   out.replaceChildren([d.hanzi,d.pinyin,d.english].join(' · '),document.createElement('br'),action(d,{sentence:p.hanzi,title,time:p.timestamp||''}))
  }
- const matches=()=>words.filter(w=>[w.hanzi,w.pinyin,w.english,w.title].join(' ').toLowerCase().includes(el('wordFind').value.trim().toLowerCase()))
+ const matches=()=>words.filter(w=>!!w.online===online&&[w.hanzi,w.pinyin,w.english,w.title,w.url,w.sentence].join(' ').toLowerCase().includes(el('wordFind').value.trim().toLowerCase()))
  const chosen=()=>selected.size?words.filter(w=>selected.has(id(w))):matches()
  function summary(){
-  el('wordCount').textContent=selected.size?selected.size+' selected across all searches':matches().length+' of '+words.length+' words'
+  el('wordCount').textContent=selected.size?selected.size+' selected across all searches':matches().length+' of '+words.filter(w=>!!w.online===online).length+' words'
   el('wordClear').hidden=!selected.size
   el('wordPlay').disabled=el('wordExport').disabled=!chosen().length
  }
  function render(){
-  const rows=matches(),box=el('wordRows');box.textContent=rows.length?'':words.length?'No matches.':'Tap a blue word in Reading and choose Save word.'
+  const rows=matches(),box=el('wordRows');box.textContent=rows.length?'':online?'No matches. Use Add an online find to save a phrase.':words.some(w=>!w.online)?'No matches.':'Tap a blue word in Reading and choose Save word.'
   for(const w of rows.slice(0,limit)){
    const row=document.createElement('div')
    row.innerHTML='<label><input type="checkbox"> <strong lang="zh">'+esc(w.hanzi)+'</strong> '+esc(w.pinyin)+'<br>'+esc(w.english)+'</label><button>Remove</button>'
-   if(w.sentence){const t=document.createElement('details');t.innerHTML='<summary>'+esc(w.title)+' · '+esc(w.time)+'</summary>'+esc(w.sentence);row.append(t)}
+   if(!online&&w.sentence){const t=document.createElement('details');t.innerHTML='<summary>'+esc(w.title)+' · '+esc(w.time)+'</summary>'+esc(w.sentence);row.append(t)}
    const c=row.querySelector('input');c.checked=selected.has(id(w))
    c.onchange=()=>{if(c.checked)selected.add(id(w));else selected.delete(id(w));summary()}
-   row.querySelector('button').onclick=()=>{if(confirm('Remove '+w.hanzi+' from My words?')&&save(words.filter(x=>id(x)!==id(w)))){selected.delete(id(w));render()}}
+   row.querySelector('button').onclick=()=>{if(confirm('Remove '+w.hanzi+' from '+(online?'Online finds':'My words')+'?')&&save(words.filter(x=>id(x)!==id(w)))){selected.delete(id(w));render()}}
+   if(online){
+    const ctx=document.createElement('div');ctx.className='context'
+    const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>form(w);ctx.append(edit)
+    if(w.url){try{const url=new URL(w.url);if(['https:','http:'].includes(url.protocol)){
+     const link=document.createElement('a');link.href=url.href;link.textContent=url.hostname;link.target='_blank';link.rel='noopener noreferrer';ctx.append(' ',link)
+    }}catch{}}
+    if(w.sentence){const text=document.createElement('p');text.textContent=w.sentence;ctx.append(text)}
+    row.append(ctx)
+   }
    box.append(row)
   }
   el('wordMore').hidden=rows.length<=limit;summary()
  }
  function list(){el('wordList').hidden=false;el('wordPractice').hidden=true;render()}
- function open(){list();if(!dlg.open)dlg.showModal()}
+ function form(w){
+  editing=w;el('findForm').reset()
+  if(w){for(const [k,v] of Object.entries({cn:w.hanzi,pin:w.pinyin,meaning:w.english,sourceURL:w.url,exampleText:w.sentence}))el(k).value=v||''}
+  el('capture').open=!!w;dlg.scrollTop=0
+ }
+ function open(isOnline=false){
+  online=isOnline===true;selected.clear();limit=50;el('wordFind').value=''
+  el('wordsTitle').textContent=online?'Online finds · 网摘':'My words · 生词本'
+  dlg.setAttribute('aria-label',el('wordsTitle').textContent)
+  el('wordFind').placeholder=online?'Search finds or source website':'Search words or episodes'
+  el('capture').hidden=!online;form(null);list();if(!dlg.open)dlg.showModal()
+ }
+ el('cancelFind').onclick=()=>form(null)
+ el('findForm').onsubmit=e=>{
+  e.preventDefault()
+  const val=k=>el(k).value.trim()
+  const w={online:true,hanzi:val('cn'),pinyin:val('pin'),english:val('meaning'),sentence:val('exampleText'),url:val('sourceURL')}
+  if(!w.hanzi||!w.english)return alert('Enter Chinese text and a meaning or note.')
+  if(w.url&&!/^https?:\/\//i.test(w.url))return alert('Use an http or https link.')
+  if(words.some(x=>x!==editing&&id(x)===id(w)))return alert('Already saved in Online finds.')
+  if(save(editing?words.map(x=>x===editing?w:x):[w,...words])){
+   selected.clear();el('wordFind').value='';form(null);render()
+  }
+ }
+ document.querySelectorAll('.onlineOpen').forEach(b=>b.onclick=()=>open(true))
  function card(){
   const w=deck[at]
   el('wordNumber').textContent=(at+1)+' / '+deck.length
@@ -1729,7 +1781,7 @@ const vocab=(()=>{
  el('wordExport').onclick=()=>{
   const clean=s=>esc(s).replace(/[\t\r\n]/g,' ')
   const lines=chosen().map(w=>clean(w.hanzi)+'\t'+[w.pinyin,w.english,w.sentence].filter(Boolean).map(clean).join('<br>'))
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['#separator:tab\n#html:true\n'+lines.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='My-Words-Anki.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['#separator:tab\n#html:true\n'+lines.join('\n')],{type:'text/plain;charset=utf-8'}));a.download=online?'Online-Finds-Anki.txt':'My-Words-Anki.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
  document.querySelectorAll('.openWords').forEach(b=>b.onclick=open)
  return {lookup,action}
