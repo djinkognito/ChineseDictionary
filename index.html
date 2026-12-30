@@ -568,6 +568,46 @@ body.readMode{padding:8px 12px 80px}
 #reading article aside{color:#504e61}
 #rEnd{text-align:center;color:#c7c5de}
 #rList{overflow-anchor:none}
+
+#wordsDialog{width:min(540px,90vw);max-height:82dvh;box-sizing:border-box;border:0;border-radius:18px;color:#201946;padding:18px;overflow:auto;overscroll-behavior:contain}
+#wordsDialog::backdrop{background:#07051ac9}
+#wordsDialog button,.openWords,.wordAction,#reading article .wordAction{border:none;padding:10px 12px;border-radius:10px;font:16px system-ui;background:#ebeaff;color:#3c3281;cursor:pointer;min-height:44px}
+#wordsDialog header,#wordsDialog nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between;margin:6px 0}
+#wordsDialog header{font-size:21px;font-weight:bold}
+#wordsDialog input[type=search]{width:100%;box-sizing:border-box;padding:10px;font-size:16px}
+#wordsDialog input[type=checkbox]{width:20px;height:20px}
+#wordRows>div{border-top:1px solid #dedbed;padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+#wordRows details{grid-column:1/-1;color:#406362}
+#wordRows strong{font-size:23px}
+#wordsDialog #wordPlay{background:#413790;color:white}
+#wordsDialog #wordFace{display:block;width:100%;min-height:270px;line-height:1.55;font-size:20px;overflow-wrap:anywhere}
+#wordFace strong,#wordFace span,#wordFace small{display:block;margin:10px auto}
+#wordFace strong{font-size:42px;color:#254cb1}
+#wordFace span{color:#05665c;font-size:24px}
+#wordsDialog button:disabled{opacity:.45}
+#wordsDialog [hidden]{display:none!important}
+#reading .strip .openWords{font-size:14px;padding:6px}
+
+.readMode .mode-buttons{position:sticky;top:0;z-index:20;background:#0b0826;height:46px;align-items:center;grid-template-columns:1.22fr .9fr 1fr .8fr;margin:0}
+.readMode .mode-buttons button{min-width:0;width:100%;white-space:nowrap;font-size:clamp(12px,3.5vw,15px)}
+.readMode #toolbar{top:46px}
+#studyRow{display:flex;align-items:center;gap:7px;flex-wrap:nowrap;overflow-x:auto;padding:4px 0 10px}
+#studyRow>*{flex:none;white-space:nowrap}
+#options #studyRow label{display:flex;gap:4px;align-items:center;justify-content:center;min-height:44px;padding:0}
+#studyRow input{margin:0;accent-color:#9685ff}
+#reading #studyRow :is(select,button){height:44px;background:#302b54;color:white}
+@media(max-width:700px){
+ #reading #options{padding-inline:0}
+ #studyRow{gap:3px}
+ #options #studyRow label{font-size:12px;flex-direction:column;gap:0;min-width:44px}
+ #attach span{display:none}
+ #reading #studyRow :is(select,button){font-size:13px;padding:0 3px;appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center}
+ #studyRow #rPages{width:58px}
+ #studyRow #attach{width:46px}
+ #studyRow #rateR{width:45px}
+ #studyRow #repeatR{width:70px}
+ #studyRow>*{flex-grow:1}
+}
 </style>
 </head>
 
@@ -592,18 +632,17 @@ body.readMode{padding:8px 12px 80px}
      ===================================================== -->
 <section id="reading" style="display:none">
 <div id=toolbar>
-<div class=strip><select id=rl aria-label="Reading library"></select><button id=rStop hidden>Stop</button><button id=tools aria-expanded=false aria-controls=options>Options</button></div>
+<div class=strip><select id=rl aria-label="Reading library"></select><button id=rStop hidden>Stop</button><button class=openWords>Words</button><button id=tools aria-expanded=false aria-controls=options>Options</button></div>
 <div id=options hidden>
 <div class=bar><input type=search id=rq placeholder="Search transcript"><label><input type=checkbox id=rs> ★ Saved</label></div>
-<div class=bar><label><input type=checkbox checked id=rp> Pinyin</label><label><input type=checkbox checked id=re> English</label><select id=rPages aria-label="Jump to time"></select></div>
-<div class=bar><button id=attach>Choose audio</button><input hidden type=file id=ra accept="audio/*,.m4a"><select id=rateR aria-label="Speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option></select><select id=repeatR aria-label="Repeat"><option value=1>Play once</option><option value=3>3 plays</option><option value=5>5 plays</option></select></div>
+<div id=studyRow><label><input type=checkbox checked id=rp> Pinyin</label><label><input type=checkbox checked id=re> English</label><select id=rPages aria-label="Jump to time"></select><button id=attach aria-label="Choose audio"><span>Choose </span>Audio</button><input hidden type=file id=ra accept="audio/*,.m4a"><select id=rateR aria-label="Speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option></select><select id=repeatR aria-label="Repeat"><option value=1>Play once</option><option value=3>3 plays</option><option value=5>5 plays</option></select></div>
 <audio controls hidden id=player></audio>
-<details><summary>Library &amp; export</summary><div class=bar><button id=retryLib>Reload library</button><button id=rExport>Export ★ to Anki</button><label>Import JSON <input type=file id=ri accept=".json"></label></div><small>Stars and progress stay in this browser. Reattach audio after reopening. Tap blue words for definitions.</small></details>
+<details><summary>Library &amp; export</summary><div class=bar><button id=retryLib>Reload library</button><button id=rExport>Export ★ to Anki</button><label>Import JSON <input type=file id=ri accept=".json"></label></div><small>Stars stay in this browser. Reattach audio after reopening. Tap blue words for definitions.</small></details>
 </div>
 <div id=notice role=status></div>
 </div>
 <div id=rbody hidden><div id=rList></div><div id=rEnd></div></div></section>
-<div id="dictionarySection">
+<div id="dictionarySection"><div style="text-align:center;margin-bottom:14px"><button class=openWords>My words · 生词本</button></div>
     <div class="search-container">
         <div class="search-row">
             <input id="searchInput"
@@ -651,7 +690,7 @@ body.readMode{padding:8px 12px 80px}
      FLASHCARD MODE
      Runs category-based SRS review sessions.
      ===================================================== -->
-<div id="flashcardSection" style="display:none;">
+<div id="flashcardSection" style="display:none;"><div style="text-align:center;margin-bottom:14px"><button class=openWords>My words · 生词本</button></div>
     <div class="flashcard-wrapper">
 
         <div class="flashcard-category-row">
@@ -718,6 +757,15 @@ body.readMode{padding:8px 12px 80px}
     </div>
 </div>
 
+<dialog id=wordsDialog aria-label="My words">
+<header>My words · 生词本<form method=dialog><button>Close</button></form></header>
+<div id=wordList><input id=wordFind type=search placeholder="Search words or episodes">
+<nav><small id=wordCount></small><button id=wordClear>Clear selection</button></nav>
+<nav><button id=wordPlay>Study cards</button><button id=wordExport>Export to Anki</button></nav>
+<p>Check words for a custom set or study all matches. Saved on this browser.</p>
+<div id=wordRows></div><button id=wordMore>Show more</button></div>
+<div id=wordPractice hidden><nav><button id=wordBack>← List</button><span id=wordNumber></span></nav>
+<button id=wordFace></button><nav><button id=wordPrev>Previous</button><button id=wordNext>Next →</button></nav></div></dialog>
 <script>
 
 /* =========================================================
@@ -889,6 +937,7 @@ function displayResults(results) {
             ${entry.example ? `<div class="example">${entry.example}</div>` : ""}
         </div>
     `).join("");
+    Array.from(resultsDiv.children).forEach((row,i)=>{if(results[i])row.append(vocab.action(results[i]))});
 }
 
 /* Prevents sheet content from being interpreted as HTML */
@@ -1413,6 +1462,7 @@ document.getElementById("flashcardCategoryFilter").addEventListener("change", e 
 });
 
 document.addEventListener("keydown", e => {
+    if(document.getElementById("wordsDialog").open)return;
     const flashcardVisible = document.getElementById("flashcardSection").style.display !== "none";
     if (!flashcardVisible) return;
     if (document.activeElement.tagName === "INPUT") return;
@@ -1460,12 +1510,13 @@ function validate(o){
 }
 function stop(){clearTimeout(timer);end=null;a.pause()}
 $('rStop').onclick=stop
-$('readBtn').onclick=()=>{showSection('reading');if(book)draw();window.scrollTo(0,0)}
+$('readBtn').onclick=()=>{clearTimeout(delay);stop();pg=0;$('rq').value='';$('rs').checked=false
+ options(false);showSection('reading');if(book)draw();window.scrollTo(0,0)}
 new MutationObserver(()=>{if($('reading').style.display==='none')stop()}).observe($('reading'),{attributes:true,attributeFilter:['style']})
 function openBook(i,entry=books[i]){
  ++request;active=String(i);
  stop();a.removeAttribute('src');a.load();URL.revokeObjectURL(src);src='';$('ra').value=''
- book=entry;$('rl').value=i;$('rq').value='';$('rs').checked=false;$('rbody').hidden=false;a.hidden=true;$('rStop').hidden=true;pg=Number(get('pos'+i,15*get('p'+i,0)))||0;store('last',i);draw()
+ book=entry;$('rl').value=i;$('rq').value='';$('rs').checked=false;$('rbody').hidden=false;a.hidden=true;$('rStop').hidden=true;pg=0;store('last',i);draw()
 }
 function add(o){$('rl').add(new Option('Private · '+o.title,books.length));books.push(o)}
 const hosted=new Map()
@@ -1561,7 +1612,7 @@ function card(j){
  let len=Math.min(12,t.length);while(len>1&&!idx.has(t.slice(0,len)))len--
  let w=t.slice(0,len);t=t.slice(len);let d=idx.get(w)
  if(!d){el.children[2].append(w);continue}
- let b=document.createElement('button');b.textContent=w;b.onclick=()=>{el.children[3].textContent=w+' · '+d.pinyin+' · '+d.english};el.children[2].append(b)
+ let b=document.createElement('button');b.textContent=w;b.onclick=()=>{vocab.lookup(el.children[3],d,p,book.title)};el.children[2].append(b)
  }
  return el
 }
@@ -1573,7 +1624,7 @@ function update(){
  if(!first)return
  const last=list.lastElementChild,anchor=[...list.children].find(el=>el.getBoundingClientRect().bottom>top+10)||last
  let pos=+anchor.dataset.pos
- if(pos!==pg){pg=pos;if(!filtered)store('pos'+active,pg)}
+ if(pos!==pg){pg=pos;}
  let old=anchor.getBoundingClientRect().top,shift=false
  if(lo>0&&first.getBoundingClientRect().top>top-650){
   let target=Math.max(0,lo-batch)
@@ -1599,9 +1650,9 @@ $('rExport').onclick=()=>{
 function options(open){$('options').hidden=!open;$('tools').setAttribute('aria-expanded',String(open));$('tools').textContent=open?'Done':'Options'}
 $('tools').onclick=()=>options($('options').hidden)
 $('attach').onclick=()=>$('ra').click()
-$('rPages').onchange=()=>{if($('rPages').value==='')return;pg=+$('rPages').value;options(false);draw();if(!filtered)store('pos'+active,pg)}
+$('rPages').onchange=()=>{if($('rPages').value==='')return;pg=+$('rPages').value;options(false);draw();}
 let delay
-function filter(){pg=$('rs').checked||$('rq').value?0:get('pos'+active,0);draw()}
+function filter(){pg=0;draw()}
 $('rq').oninput=()=>{clearTimeout(delay);delay=setTimeout(filter,180)}
 $('rs').onchange=filter;$('rp').onchange=$('re').onchange=draw
 try{for(let o of JSON.parse(localStorage.getItem(key+'books')||'[]'))add(validate(o));}catch{msg('Stored readings unavailable. Import your JSON again.')}
@@ -1610,6 +1661,78 @@ for(const [id,label] of Object.entries({browseModeBtn:'Topics',readBtn:'Reading'
  new MutationObserver(()=>{b.textContent=document.body.classList.contains('readMode')?label:orig}).observe(document.body,{attributes:true,attributeFilter:['class']})
 }
 window.refreshReading=draw;catalog()
+})()
+
+const vocab=(()=>{
+ const key='sj.words.v1',el=id=>document.getElementById(id),dlg=el('wordsDialog'),esc=escapeHTML
+ let words=[],selected=new Set(),deck=[],at=0,flipped=false,storageOK=true,limit=50
+ try{words=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(words))throw Error()}catch{storageOK=false;words=[]}
+ const id=w=>JSON.stringify([w.hanzi,w.pinyin||'',w.english||''])
+ const has=w=>words.some(x=>id(x)===id(w))
+ function save(next){
+  try{if(!storageOK)throw Error();localStorage.setItem(key,JSON.stringify(next))}
+  catch{alert('Unable to save changes. Check browser storage.');return false}
+  words=next;sync();return true
+ }
+ function sync(){
+  document.querySelectorAll('.wordAction').forEach(b=>b.textContent=has(b.entry)?'✓ Saved · My words':'＋ Save word')
+ }
+ function action(d,context={}){
+  const b=document.createElement('button')
+  b.className='wordAction';b.entry=d;b.type='button'
+  b.textContent=has(d)?'✓ Saved · My words':'＋ Save word'
+  b.onclick=()=>{
+   if(has(d)){open();return}
+   save([{hanzi:d.hanzi,pinyin:d.pinyin||'',english:d.english||'',...context},...words])
+  }
+  return b
+ }
+ function lookup(out,d,p,title){
+  out.replaceChildren([d.hanzi,d.pinyin,d.english].join(' · '),document.createElement('br'),action(d,{sentence:p.hanzi,title,time:p.timestamp||''}))
+ }
+ const matches=()=>words.filter(w=>[w.hanzi,w.pinyin,w.english,w.title].join(' ').toLowerCase().includes(el('wordFind').value.trim().toLowerCase()))
+ const chosen=()=>selected.size?words.filter(w=>selected.has(id(w))):matches()
+ function summary(){
+  el('wordCount').textContent=selected.size?selected.size+' selected across all searches':matches().length+' of '+words.length+' words'
+  el('wordClear').hidden=!selected.size
+  el('wordPlay').disabled=el('wordExport').disabled=!chosen().length
+ }
+ function render(){
+  const rows=matches(),box=el('wordRows');box.textContent=rows.length?'':words.length?'No matches.':'Tap a blue word in Reading and choose Save word.'
+  for(const w of rows.slice(0,limit)){
+   const row=document.createElement('div')
+   row.innerHTML='<label><input type="checkbox"> <strong lang="zh">'+esc(w.hanzi)+'</strong> '+esc(w.pinyin)+'<br>'+esc(w.english)+'</label><button>Remove</button>'
+   if(w.sentence){const t=document.createElement('details');t.innerHTML='<summary>'+esc(w.title)+' · '+esc(w.time)+'</summary>'+esc(w.sentence);row.append(t)}
+   const c=row.querySelector('input');c.checked=selected.has(id(w))
+   c.onchange=()=>{if(c.checked)selected.add(id(w));else selected.delete(id(w));summary()}
+   row.querySelector('button').onclick=()=>{if(confirm('Remove '+w.hanzi+' from My words?')&&save(words.filter(x=>id(x)!==id(w)))){selected.delete(id(w));render()}}
+   box.append(row)
+  }
+  el('wordMore').hidden=rows.length<=limit;summary()
+ }
+ function list(){el('wordList').hidden=false;el('wordPractice').hidden=true;render()}
+ function open(){list();if(!dlg.open)dlg.showModal()}
+ function card(){
+  const w=deck[at]
+  el('wordNumber').textContent=(at+1)+' / '+deck.length
+  el('wordFace').innerHTML='<strong lang="zh">'+esc(w.hanzi)+'</strong>'+(flipped?'<span>'+esc(w.pinyin)+'</span>'+esc(w.english)+(w.sentence?'<small>'+esc(w.sentence)+'</small>':''):'<small>Tap to reveal</small>')
+  el('wordNext').textContent=at===deck.length-1?'Repeat set':'Next →'
+ }
+ function move(n){at=(n+deck.length)%deck.length;flipped=false;card()}
+ el('wordPlay').onclick=()=>{deck=chosen();if(!deck.length)return;el('wordList').hidden=true;el('wordPractice').hidden=false;move(0);dlg.scrollTop=0}
+ el('wordNext').onclick=()=>move(at+1);el('wordPrev').onclick=()=>move(at-1)
+ el('wordFace').onclick=()=>{flipped=!flipped;card()}
+ el('wordBack').onclick=list
+ el('wordFind').oninput=()=>{limit=50;render()}
+ el('wordMore').onclick=()=>{limit+=50;render()}
+ el('wordClear').onclick=()=>{selected.clear();summary()}
+ el('wordExport').onclick=()=>{
+  const clean=s=>esc(s).replace(/[\t\r\n]/g,' ')
+  const lines=chosen().map(w=>clean(w.hanzi)+'\t'+[w.pinyin,w.english,w.sentence].filter(Boolean).map(clean).join('<br>'))
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['#separator:tab\n#html:true\n'+lines.join('\n')],{type:'text/plain;charset=utf-8'}));a.download='My-Words-Anki.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+ }
+ document.querySelectorAll('.openWords').forEach(b=>b.onclick=open)
+ return {lookup,action}
 })()
 
 /* Start the application */
