@@ -545,6 +545,29 @@ h1 {
 #reading output:not(:empty){display:block;background:#fff3ce;padding:10px}
 #reading audio{max-width:100%}
 #notice{color:#ffd485}
+
+body.readMode{padding:8px 12px 80px}
+.readMode h1{display:none}
+.readMode .mode-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:0 auto 5px}
+.readMode .mode-buttons button{color:#c7c5de;background:transparent;padding:0;min-height:44px;font-size:14px}
+.readMode #readBtn{color:white;background:#322d59}
+#toolbar{background:#0b0826;position:sticky;top:0;z-index:10;padding:7px 0}
+#reading .strip{display:flex;align-items:center;gap:6px}
+#reading #rl{flex:1;min-width:0;width:0;background:transparent;color:white;text-overflow:ellipsis;font-weight:600;padding-left:0}
+#rl option{color:black;background:white}
+#reading .strip button{background:#282347;color:#eeeaff;min-height:42px}
+#options{max-height:55vh;overflow:auto;padding:4px 10px 14px}
+#options input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+#options label,#options summary{cursor:pointer;padding:6px 0}
+#options audio{width:100%}
+#reading article{margin:0 0 10px;padding:10px 16px 18px}
+#reading article>button{background:transparent;padding:0;color:#504882;min-height:44px;min-width:44px}
+#reading article>button:nth-child(2){float:right;font-size:26px}
+#reading article div{margin:2px 0 6px;font-size:24px}
+#reading article p{font-size:18px}
+#reading article aside{color:#504e61}
+#rEnd{text-align:center;color:#c7c5de}
+#rList{overflow-anchor:none}
 </style>
 </head>
 
@@ -568,19 +591,18 @@ h1 {
      Search vocabulary and filter results by parent topic.
      ===================================================== -->
 <section id="reading" style="display:none">
-<h2>Reading · 阅读</h2>
-<p>Choose a published transcript or import a private copy. Stars and progress stay in this browser. Attach audio for playback.</p>
-<div class="bar"><select id=rl aria-label="Reading library"></select><button id=retryLib>Reload library</button></div>
-<details><summary>Import a private reading</summary><label>Import JSON <input type=file id=ri accept=".json"></label></details>
+<div id=toolbar>
+<div class=strip><select id=rl aria-label="Reading library"></select><button id=rStop hidden>Stop</button><button id=tools aria-expanded=false aria-controls=options>Options</button></div>
+<div id=options hidden>
+<div class=bar><input type=search id=rq placeholder="Search transcript"><label><input type=checkbox id=rs> ★ Saved</label></div>
+<div class=bar><label><input type=checkbox checked id=rp> Pinyin</label><label><input type=checkbox checked id=re> English</label><select id=rPages aria-label="Jump to time"></select></div>
+<div class=bar><button id=attach>Choose audio</button><input hidden type=file id=ra accept="audio/*,.m4a"><select id=rateR aria-label="Speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option></select><select id=repeatR aria-label="Repeat"><option value=1>Play once</option><option value=3>3 plays</option><option value=5>5 plays</option></select></div>
+<audio controls hidden id=player></audio>
+<details><summary>Library &amp; export</summary><div class=bar><button id=retryLib>Reload library</button><button id=rExport>Export ★ to Anki</button><label>Import JSON <input type=file id=ri accept=".json"></label></div><small>Stars and progress stay in this browser. Reattach audio after reopening. Tap blue words for definitions.</small></details>
+</div>
 <div id=notice role=status></div>
-<div id=rbody hidden>
-<div class=bar><label>Audio <input type=file id=ra accept="audio/*,.m4a"></label><audio controls id=player></audio></div>
-<div class=bar><input id=rq placeholder="Search this reading"><label><input type=checkbox checked id=rp> Pinyin</label><label><input type=checkbox checked id=re> English</label><label><input type=checkbox id=rs> ★ Saved</label></div>
-<div class=bar><select id=rateR aria-label="Speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option></select><select id=repeatR aria-label="Repeat"><option value=1>Play once</option><option value=3>3 plays</option><option value=5>5 plays</option></select><button id=rStop>Stop</button><button id=rExport>Export ★ to Anki</button></div>
-<p>Tap a Chinese word to check your dictionary. Tap a time to practice the passage. Playback boundaries are approximate.</p>
-<div class=bar><button id=rPrev>← Back</button><select id=rPages aria-label="Page"></select><button id=rNext>Next →</button></div>
-<div id=rList></div><button id=rMore>Next page →</button>
-</div></section>
+</div>
+<div id=rbody hidden><div id=rList></div><div id=rEnd></div></div></section>
 <div id="dictionarySection">
     <div class="search-container">
         <div class="search-row">
@@ -972,6 +994,8 @@ function studyCurrentTopic() {
 
 /* Shows one main app section and hides the other two */
 function showSection(section) {
+ document.body.classList.toggle('readMode',section==='reading')
+
     document.getElementById("reading").style.display = section === "reading" ? "block" : "none";
     document.getElementById("dictionarySection").style.display = section === "dictionary" ? "block" : "none";
     document.getElementById("browseSection").style.display = section === "browse" ? "block" : "none";
@@ -1436,12 +1460,12 @@ function validate(o){
 }
 function stop(){clearTimeout(timer);end=null;a.pause()}
 $('rStop').onclick=stop
-$('readBtn').onclick=()=>{showSection('reading');if(book)draw()}
+$('readBtn').onclick=()=>{showSection('reading');if(book)draw();window.scrollTo(0,0)}
 new MutationObserver(()=>{if($('reading').style.display==='none')stop()}).observe($('reading'),{attributes:true,attributeFilter:['style']})
 function openBook(i,entry=books[i]){
  ++request;active=String(i);
  stop();a.removeAttribute('src');a.load();URL.revokeObjectURL(src);src='';$('ra').value=''
- book=entry;$('rl').value=i;$('rq').value='';$('rs').checked=false;$('rbody').hidden=false;pg=Number(get('p'+i,0))||0;store('last',i);draw()
+ book=entry;$('rl').value=i;$('rq').value='';$('rs').checked=false;$('rbody').hidden=false;a.hidden=true;$('rStop').hidden=true;pg=Number(get('pos'+i,15*get('p'+i,0)))||0;store('last',i);draw()
 }
 function add(o){$('rl').add(new Option('Private · '+o.title,books.length));books.push(o)}
 const hosted=new Map()
@@ -1500,7 +1524,7 @@ $('ri').onchange=async ev=>{
  openBook(i)
  }catch(e){msg('Import failed. '+e.message)}ev.target.value=''
 }
-$('ra').onchange=()=>{let f=$('ra').files[0];if(f){stop();URL.revokeObjectURL(src);a.src=src=URL.createObjectURL(f)}}
+$('ra').onchange=()=>{let f=$('ra').files[0];if(f){stop();URL.revokeObjectURL(src);a.src=src=URL.createObjectURL(f);a.hidden=false;$('rStop').hidden=false;msg('')}}
 function speed(){a.playbackRate=+$('rateR').value}
 $('rateR').onchange=speed;a.onloadedmetadata=speed
 function play(){a.currentTime=start;speed();a.play().catch(()=>msg('Check the selected audio file.'))}
@@ -1510,22 +1534,28 @@ function clip(i){
 }
 function finish(){if(end===null)return;a.pause();if(--left>0)timer=setTimeout(play,1500);else end=null}
 a.onended=finish;setInterval(()=>{if(end!==null&&!a.paused&&a.currentTime>=end)finish()},45)
-function toggle(i){book.stars=book.stars.includes(i)?book.stars.filter(n=>n!==i):[...book.stars,i];if(hosted.has(active))store('stars.'+active,book.stars);else store('books',books);draw()}
+function toggle(i){book.stars=book.stars.includes(i)?book.stars.filter(n=>n!==i):[...book.stars,i];if(hosted.has(active))store('stars.'+active,book.stars);else store('books',books)}
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s]/g,'')
+let ids=[],lo=0,hi=0,filtered=false,dictRef,frame=0
+const list=$('rList'),batch=12
 function draw(){
- if(!book)return
- idx.clear();for(let d of dictionary)if(d.hanzi)idx.set(d.hanzi,d)
- const term=normalize($('rq').value),filtered=term||$('rs').checked
- let ids=book.passages.map((p,i)=>i).filter(i=>{let p=book.passages[i];return (!$('rs').checked||book.stars.includes(i))&&(!term||normalize(p.hanzi+p.pinyin+p.english).includes(term))})
- let n=Math.ceil(ids.length/15);pg=Math.max(0,Math.min(pg,n-1))
- if(!filtered)store('p'+active,pg)
- $('rPages').replaceChildren();for(let j=0;j<n;j++)$('rPages').add(new Option((j+1)+' / '+n+' · '+(book.passages[ids[j*15]].timestamp||ids[j*15]+1),j))
- $('rPages').value=pg;$('rPrev').disabled=!pg;$('rNext').disabled=$('rMore').disabled=pg+1>=n
- let list=$('rList');list.textContent=n?'':'No matching passages.'
- for(let i of ids.slice(pg*15,pg*15+15)){
+ if(!book||$('reading').style.display==='none')return
+ if(dictRef!==dictionary){idx.clear();for(let d of dictionary)if(d.hanzi)idx.set(d.hanzi,d);dictRef=dictionary}
+ const term=normalize($('rq').value);filtered=term||$('rs').checked
+ ids=book.passages.map((p,i)=>i).filter(i=>{let p=book.passages[i];return (!$('rs').checked||book.stars.includes(i))&&(!term||normalize(p.hanzi+p.pinyin+p.english).includes(term))})
+ pg=Math.max(0,Math.min(pg,ids.length-1))
+ $('rPages').replaceChildren(new Option('Jump to…',''))
+ for(let j=0;j<ids.length;j+=15)$('rPages').add(new Option(book.passages[ids[j]].timestamp||String(j+1),j))
+ list.textContent=ids.length?'':'No matching passages.'
+ lo=pg;hi=Math.min(ids.length,lo+batch)
+ for(let j=lo;j<hi;j++)list.append(card(j))
+ window.scrollTo(0,0);schedule()
+}
+function card(j){
+ let i=ids[j]
  let p=book.passages[i],el=document.createElement('article')
- el.innerHTML='<button>▶ '+esc(p.timestamp||p.startSeconds+'s')+'</button> <button aria-label="Save passage">'+(book.stars.includes(i)?'★':'☆')+'</button><div lang=zh></div><output></output>'+($('rp').checked?'<p>'+esc(p.pinyin)+'</p>':'')+($('re').checked?'<aside>'+esc(p.english)+'</aside>':'')
- el.children[0].onclick=()=>clip(i);el.children[1].onclick=()=>toggle(i)
+ el.dataset.pos=j;el.innerHTML='<button>▶ '+esc(p.timestamp||p.startSeconds+'s')+'</button> <button aria-label="Save passage">'+(book.stars.includes(i)?'★':'☆')+'</button><div lang=zh></div><output></output>'+($('rp').checked?'<p>'+esc(p.pinyin)+'</p>':'')+($('re').checked?'<aside>'+esc(p.english)+'</aside>':'')
+ el.children[0].onclick=()=>clip(i);el.children[1].onclick=()=>{toggle(i);el.children[1].textContent=book.stars.includes(i)?'★':'☆';if($('rs').checked)draw()}
  let t=p.hanzi
  while(t){
  let len=Math.min(12,t.length);while(len>1&&!idx.has(t.slice(0,len)))len--
@@ -1533,19 +1563,52 @@ function draw(){
  if(!d){el.children[2].append(w);continue}
  let b=document.createElement('button');b.textContent=w;b.onclick=()=>{el.children[3].textContent=w+' · '+d.pinyin+' · '+d.english};el.children[2].append(b)
  }
- list.append(el)
- }
+ return el
 }
+function schedule(){if(!frame)frame=requestAnimationFrame(update)}
+function update(){
+ frame=0
+ if(!book||$('reading').style.display==='none'||!ids.length){$('rEnd').textContent='';return}
+ let top=$('toolbar').getBoundingClientRect().bottom,first=list.firstElementChild
+ if(!first)return
+ const last=list.lastElementChild,anchor=[...list.children].find(el=>el.getBoundingClientRect().bottom>top+10)||last
+ let pos=+anchor.dataset.pos
+ if(pos!==pg){pg=pos;if(!filtered)store('pos'+active,pg)}
+ let old=anchor.getBoundingClientRect().top,shift=false
+ if(lo>0&&first.getBoundingClientRect().top>top-650){
+  let target=Math.max(0,lo-batch)
+  while(lo>target)list.prepend(card(--lo))
+  while(hi-lo>36&&hi>pos+batch){list.lastElementChild.remove();hi--}
+  shift=true
+ }else if(hi<ids.length&&last.getBoundingClientRect().bottom<innerHeight+950){
+  let target=Math.min(ids.length,hi+batch)
+  while(hi<target)list.append(card(hi++))
+  while(hi-lo>36&&lo<pos-batch){list.firstElementChild.remove();lo++;shift=true}
+ }
+ if(shift){window.scrollBy(0,anchor.getBoundingClientRect().top-old);schedule()}
+ $('rEnd').textContent=hi===ids.length?'End of reading':''
+}
+window.addEventListener('scroll',schedule,{passive:true})
+window.addEventListener('resize',schedule)
 $('rExport').onclick=()=>{
  if(!book.stars.length)return msg('Star a passage before exporting.')
  let clean=s=>esc(s).replace(/[\r\n\t]/g,' ')
  let data=book.stars.slice().sort((a,b)=>a-b).map(i=>{let p=book.passages[i];return clean(p.hanzi)+'\t'+clean(p.pinyin)+'<br>'+clean(p.english)}).join('\n')
  let l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['#separator:tab\n#html:true\n'+data]));l.download='Reading-Anki.txt';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000)
 }
-$('rPrev').onclick=()=>{pg--;draw()};$('rNext').onclick=()=>{pg++;draw()};$('rMore').onclick=()=>{$('rNext').click();$('rPages').scrollIntoView()}
-$('rPages').onchange=()=>{pg=+$('rPages').value;draw()}
-$('rq').oninput=$('rs').onchange=()=>{pg=0;draw()};$('rp').onchange=$('re').onchange=draw
+function options(open){$('options').hidden=!open;$('tools').setAttribute('aria-expanded',String(open));$('tools').textContent=open?'Done':'Options'}
+$('tools').onclick=()=>options($('options').hidden)
+$('attach').onclick=()=>$('ra').click()
+$('rPages').onchange=()=>{if($('rPages').value==='')return;pg=+$('rPages').value;options(false);draw();if(!filtered)store('pos'+active,pg)}
+let delay
+function filter(){pg=$('rs').checked||$('rq').value?0:get('pos'+active,0);draw()}
+$('rq').oninput=()=>{clearTimeout(delay);delay=setTimeout(filter,180)}
+$('rs').onchange=filter;$('rp').onchange=$('re').onchange=draw
 try{for(let o of JSON.parse(localStorage.getItem(key+'books')||'[]'))add(validate(o));}catch{msg('Stored readings unavailable. Import your JSON again.')}
+for(const [id,label] of Object.entries({browseModeBtn:'Topics',readBtn:'Reading',flashcardModeBtn:'Cards'})){
+ const b=$(id),orig=b.textContent
+ new MutationObserver(()=>{b.textContent=document.body.classList.contains('readMode')?label:orig}).observe(document.body,{attributes:true,attributeFilter:['class']})
+}
 window.refreshReading=draw;catalog()
 })()
 
