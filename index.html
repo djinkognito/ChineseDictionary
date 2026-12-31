@@ -550,7 +550,6 @@ body.readMode{padding:8px 12px 80px}
 .readMode h1{display:none}
 .readMode .mode-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:0 auto 5px}
 .readMode .mode-buttons button{color:#c7c5de;background:transparent;padding:0;min-height:44px;font-size:14px}
-.readMode #readBtn{color:white;background:#322d59}
 #toolbar{background:#0b0826;position:sticky;top:0;z-index:10;padding:7px 0}
 #reading .strip{display:flex;align-items:center;gap:6px}
 #reading #rl{flex:1;min-width:0;width:0;background:transparent;color:white;text-overflow:ellipsis;font-weight:600;padding-left:0}
@@ -648,7 +647,8 @@ body.homeOn{min-height:100svh;background:radial-gradient(ellipse at 5% 6%,#41437
 #wmast small{font:600 12px system-ui;letter-spacing:.6px}
 #wmast{position:sticky;top:0;z-index:30;max-width:none;height:48px;padding:0;background:#10192a}
 .homeOn #wmast{background:transparent;position:relative}
-#wmast button{min-height:44px;margin-right:auto}
+#wmast{display:grid;grid-template-columns:1fr auto 1fr}
+#wmast #goHome{grid-column:2;justify-self:center;min-height:44px;font:900 clamp(28px,8vw,32px)/1.2 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;-webkit-text-stroke:.4px currentColor}
 .readMode .mode-buttons{top:48px}
 .readMode #toolbar{top:94px}
 body:not(.readMode) .mode-buttons{max-width:670px;margin:0 auto 14px;background:#ffffff13}
@@ -803,7 +803,7 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
 <!-- =======================================================
      APP HEADER
      ======================================================= -->
-<div id=wmast><button id=goHome lang="zh" aria-label="中文词典 · 返回首页">中文词典</button><small id=wdate></small></div>
+<div id=wmast><button id=goHome lang="zh" aria-label="中文词典 · 返回首页">中文词典</button></div>
 
 <!-- Main app navigation -->
 <div class="mode-buttons" hidden>
@@ -2114,7 +2114,6 @@ document.getElementById('wsearch').onclick=()=>{document.getElementById('diction
 document.getElementById('wtopics').onclick=()=>{document.getElementById('browseModeBtn').click();window.scrollTo(0,0)}
 document.getElementById('wcards').onclick=()=>{document.getElementById('flashcardModeBtn').click();window.scrollTo(0,0)}
 document.getElementById('wread').onclick=()=>document.getElementById('readBtn').click()
-document.getElementById('wdate').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})
 showSection('home')
 const homeQuery=document.getElementById('homeQuery'),homeHits=document.getElementById('homeHits')
 function openMatch(value){
