@@ -550,6 +550,7 @@ body.readMode{padding:8px 12px 80px}
 .readMode h1{display:none}
 .readMode .mode-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:0 auto 5px}
 .readMode .mode-buttons button{color:#c7c5de;background:transparent;padding:0;min-height:44px;font-size:14px}
+
 #toolbar{background:#0b0826;position:sticky;top:0;z-index:10;padding:7px 0}
 #reading .strip{display:flex;align-items:center;gap:6px}
 #reading #rl{flex:1;min-width:0;width:0;background:transparent;color:white;text-overflow:ellipsis;font-weight:600;padding-left:0}
@@ -662,7 +663,7 @@ body.homeOn .mode-buttons{display:none}
 #whome .destination{justify-content:flex-start;min-height:144px;padding:18px 15px}
 #whome .destination b{font-size:20px;margin-top:16px}
 #whome .destination span{font-size:14px;line-height:1.3}
-#whome #drill{min-height:108px}
+
 @media(max-width:360px){#whome .destination{padding:15px 10px}#whome .destination b{font-size:18px}}
 .wg{display:grid;grid-template-columns:1fr 1fr;gap:13px}
 .wg button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border-radius:26px;padding:20px;color:white;box-shadow:inset 0 1px 0 #ffffff42,0 6px 18px #120e341a}
@@ -795,6 +796,10 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
 #homeHits .hitRow{display:flex;align-items:center;background:white}
 #homeHits .hitRow button.favorite{width:46px;flex:none;background:white;padding:0;font-size:23px;text-align:center;color:#775315}
 #whome .recentItem .favorite{background:white;min-width:38px;padding:0;text-align:center}
+#wordsDialog,#wordsDialog.findsView{padding-bottom:0;scroll-padding-bottom:52px}
+#wordsDialog .dialogFooter{position:sticky;bottom:0;z-index:5;display:flex;justify-content:flex-end;background:white;margin:4px 0 0;padding:0 0 4px}
+#wordsDialog .dialogFooter button{background:transparent;border:none;box-shadow:none;border-radius:0;color:#3456a0;font:500 16px system-ui;padding:0 2px;min-height:44px;min-width:48px;text-align:right}
+#wordsDialog .dialogFooter button:hover{text-decoration:underline}
 </style>
 </head>
 
@@ -845,7 +850,7 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
 <button id="fast" type="button" aria-label="Add an online find" title="Add an online find"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
 </div>
 <button id=sentences class="wide sentenceTile"><b>Saved Sentences</b><span id=sc>Star a passage in Reading</span><i>→</i></button>
-<button id=drill hidden class="wide practice"><b id=drillName></b><span id=drillText></span><i>→</i></button>
+
 </div></section>
 <div id="dictionarySection" style="display:none">
     <div class="search-container studyPanel"><div class=studyHead><h2>Dictionary<span lang=zh>词典</span></h2><button class=openWords>Saved Words</button><button class=onlineOpen>Online finds</button></div>
@@ -963,7 +968,7 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
 </div>
 
 <dialog id=wordsDialog aria-label="Saved Words">
-<header><span id=wordsTitle>Saved Words · 生词本</span><form method=dialog><button>Close</button></form></header>
+<header><span id=wordsTitle>Saved Words · 生词本</span></header>
 <div id=wordList>
 <input id=wordFind type=search aria-label="Search saved vocabulary" placeholder="Search words or episodes">
 <nav id=findActions><button id=addFind hidden>＋ Add find</button><button id=wordPlay>Study cards</button><button id=wordExport>Export to Anki</button></nav>
@@ -984,7 +989,7 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
 <p id=wordTip>Check words for a custom set or study all matches. Saved on this browser.</p>
 <div id=wordRows></div><button id=wordMore>Show more</button></div>
 <div id=wordPractice hidden><nav><button id=wordBack>← List</button><span id=wordNumber></span></nav>
-<button id=wordFace></button><nav><button id=wordPrev>Previous</button><button id=wordNext>Next →</button></nav></div></dialog>
+<button id=wordFace></button><nav><button id=wordPrev>Previous</button><button id=wordNext>Next →</button></nav></div><form class="dialogFooter" method="dialog"><button type="submit">Close</button></form></dialog>
 <script>
 
 /* =========================================================
@@ -2096,14 +2101,8 @@ const vocab=(()=>{
  document.querySelectorAll('.sentenceLink').forEach(b=>b.onclick=()=>open('sentences'))
  document.querySelectorAll('.openWords').forEach(b=>b.onclick=open)
  function widgets(){
-  const personal=words.filter(w=>!w.online),n=Math.min(personal.length,10)
+  const personal=words.filter(w=>!w.online)
   el('wc').textContent=personal.length;el('fc').textContent=words.length-personal.length
-  el('drill').hidden=!n;el('drillName').textContent=n?'Practice '+n+' saved word'+(n===1?'':'s'):'Study class cards'
-  el('drillText').textContent=n?'Newest first · Repeat the same set':'Open your class review'
-  el('drill').onclick=()=>{
-   if(!n){el('flashcardModeBtn').click();return}
-   open(false);personal.slice(0,n).forEach(w=>selected.add(id(w)));render();el('wordPlay').click()
-  }
  }
  widgets()
  return {lookup,action}
@@ -2204,5 +2203,4 @@ const recentSearches=(()=>{
 document.getElementById('rl').options[0].hidden=true
 /* Start the application */
 load().then(previewMatches).catch(()=>{sheetState="failed";filterTopics();show(0);homeQuery.dataset.failed="1";previewMatches();document.getElementById("results").textContent="Class dictionary unavailable. You can still add words in Online finds."});
-</script>
-</body></html>
+</script></body></html>
