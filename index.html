@@ -786,7 +786,11 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
 .findsView #wordRows details.context{grid-column:3}
 .findsView #wordRows .favorite{grid-column:2;grid-row:1;padding:0;font-size:22px}
 #whome .recentItem button.pin,.recentItem button.pin{font-size:12px;min-width:38px;padding:0 3px}
-#cardStar{text-align:center;margin:6px auto}
+#flashcardSection .flashcard{position:relative;padding-block:54px}
+#cardStar{position:absolute;right:9px;top:9px;z-index:1}
+#cardStar button.wordAction{display:grid;place-items:center;width:44px;height:44px;padding:0;font:31px/1 system-ui;background:transparent;color:#586784;border-radius:50%}
+#cardStar button.wordAction[aria-pressed=true]{color:#b77700}
+#cardStar button.wordAction:hover{background:#e5ecf7}
 #wordRows .origin{display:block;color:#416963;font-size:13px}
 #homeHits .hitRow{display:flex;align-items:center;background:white}
 #homeHits .hitRow button.favorite{width:46px;flex:none;background:white;padding:0;font-size:23px;text-align:center;color:#775315}
@@ -908,7 +912,7 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
 
         
 
-        <div id=cardStar></div><div class="flashcard" onclick="flipCard()">
+        <div class="flashcard" onclick="flipCard()"><div id=cardStar></div>
             <div id="front" class="card-front">Loading...</div>
 
             <div id="back" class="card-back">
@@ -1390,7 +1394,7 @@ function show(i) {
     const front = document.getElementById("front");
     const backHanzi = document.getElementById("backHanzi");
 
-    document.getElementById("cardStar").replaceChildren(vocab.action(c));
+    document.getElementById("cardStar").replaceChildren(vocab.action(c,{},true));
     front.innerText = c.hanzi;
     backHanzi.innerText = c.hanzi;
 
@@ -1705,6 +1709,7 @@ document.getElementById("flashcardCategoryFilter").addEventListener("change", e 
 });
 
 document.addEventListener("keydown", e => {
+    if(e.target.closest?.("#cardStar") && ["Space","Enter"].includes(e.code))return;
     if(document.getElementById("wordsDialog").open)return;
     const flashcardVisible = document.getElementById("flashcardSection").style.display !== "none";
     if (!flashcardVisible) return;
