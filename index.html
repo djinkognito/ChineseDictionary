@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chinese Dictionary</title>
+<title>中文词典</title>
 
 <style>
 
@@ -614,22 +614,199 @@ body.readMode{padding:8px 12px 80px}
 #capture input,#capture textarea{display:block;width:100%;box-sizing:border-box;border-radius:7px;border:1px solid #aaa;padding:9px;font:16px system-ui}
 #wordRows .context{grid-column:1/-1;overflow-wrap:anywhere}
 #wordRows label,#wordFace{overflow-wrap:anywhere}
+body{background:#10192a;padding:20px 16px 70px;font-family:system-ui,sans-serif}
+body h1{font-size:25px;text-align:left;letter-spacing:-1px;margin:8px 0 24px}
+h1 span,.tiles span{display:inline-grid;place-items:center;background:#a2ead6;color:#123844;border-radius:13px;width:44px;height:44px}
+h1 small,.eyebrow{font:600 11px system-ui;letter-spacing:2px;color:#a2ead6}
+body:not(.readMode) .mode-buttons{gap:3px;display:grid;grid-template-columns:1.15fr 1fr 1fr .9fr;margin:0 0 24px;background:#202e46;border-radius:16px;padding:4px}
+body:not(.readMode) .mode-buttons button{min-width:0;width:100%;padding:0 2px;min-height:46px;background:transparent;color:#c9d3e7;font-size:clamp(12px,3.6vw,16px);border-radius:13px}
+body:not(.readMode) .mode-buttons button.current{background:#f3f6ff;color:#142640;font-weight:650}
+.search-container{background:#202e46;padding:20px;margin:0 auto 14px;max-width:none;border-radius:22px}
+.eyebrow{display:block;margin-bottom:12px}
+#searchInput,#categoryFilter{min-height:52px;box-sizing:border-box;font-size:16px;border-radius:14px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.tiles button{background:#f2f5fb;color:#152541;display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:18px;text-align:left;border:0;border-radius:22px;padding:18px;cursor:pointer}
+.tiles button:first-child{grid-column:1/-1;background:#a2ead6;display:grid;grid-template-columns:54px auto;column-gap:12px;min-height:100px}
+.tiles button:first-child span{grid-row:1/3;background:#123844;color:white;font-size:26px;align-self:center}
+.tiles button:first-child b{align-self:end;font-size:21px}
+.tiles button:last-child span{background:#ded9ff}
+.tiles small{font-size:14px;color:#394968}
+.tiles span{margin-bottom:6px}
+#dictionarySection:has(#results .result-item) .tiles{display:none}
+#wordsDialog{border-radius:24px;padding:20px;max-height:89dvh}
+#wordsDialog #findForm button[type=submit],#wordsDialog #wordPlay{background:#124b46;color:white}
+#wordsDialog #findForm input{min-height:46px;border-radius:12px}
+#wordRows>div{padding:20px 0}
+.result-item,.category-card,.flashcard,#reading article{border-radius:20px}
+#reading #toolbar,.readMode .mode-buttons{background:#10192a}
+
+body.homeOn{min-height:100svh;background:radial-gradient(ellipse at 5% 6%,#41437c,transparent 58%),radial-gradient(ellipse at 95% 75%,#512c59,transparent 65%),#141832;background-attachment:fixed}
+#whome,#wmast{max-width:670px;margin:auto}
+#wmast{display:flex;align-items:center;justify-content:space-between;color:#edeafa;padding:5px 0 18px}
+#wmast button{padding:0;border:0;background:none;font:700 25px system-ui;letter-spacing:-1px;color:white;cursor:pointer}
+#wmast span{color:#c4bafa;font-weight:400}
+#wmast small{font:600 12px system-ui;letter-spacing:.6px}
+#wmast{position:sticky;top:0;z-index:30;max-width:none;height:48px;padding:0;background:#10192a}
+.homeOn #wmast{background:transparent;position:relative}
+#wmast button{min-height:44px;margin-right:auto}
+.readMode .mode-buttons{top:48px}
+.readMode #toolbar{top:94px}
+body:not(.readMode) .mode-buttons{max-width:670px;margin:0 auto 14px;background:#ffffff13}
+body.homeOn .mode-buttons{display:none}
+#whome button{position:relative;overflow:hidden;border:0;text-align:left;cursor:pointer;font-family:system-ui;transition:transform .16s;min-width:0}
+#whome button:active{transform:scale(.975)}
+#whome svg{display:block;width:27px;height:27px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#whome [hidden]{display:none}
+.dictTile{background:linear-gradient(130deg,#ecf9ff,#c2dafc);color:#163658!important}
+.topicsTile{background:linear-gradient(135deg,#ffdfa2,#ffbd6f);color:#472808!important}
+#whome .destination{justify-content:flex-start;min-height:144px;padding:18px 15px}
+#whome .destination b{font-size:20px;margin-top:16px}
+#whome .destination span{font-size:14px;line-height:1.3}
+#whome #drill{min-height:108px}
+@media(max-width:360px){#whome .destination{padding:15px 10px}#whome .destination b{font-size:18px}}
+.wg{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.wg button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;border-radius:26px;padding:20px;color:white;box-shadow:inset 0 1px 0 #ffffff42,0 6px 18px #120e341a}
+.wg .wide{grid-column:1/-1;padding-right:58px}
+.wg b,.wg span,.wg small{display:block;position:relative}
+.wg b{font-size:18px;letter-spacing:-.4px;line-height:1.2;overflow-wrap:anywhere}
+.wg small{font-size:11px;font-weight:700;letter-spacing:1.2px;margin-bottom:16px}
+.wg span{font-size:14px;margin-top:6px}
+.wg i{position:absolute;right:16px;bottom:19px;font:22px/38px system-ui;background:#ffffff29;width:38px;border-radius:50%;text-align:center}
+.practice{background:linear-gradient(116deg,#6840c9,#8551dd 70%,#a261db);min-height:144px}
+.pattern{position:absolute;right:-85px;top:-98px;width:240px;height:240px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 9px,#fff2 10px 11px)}
+.wg .practice b{font-size:clamp(24px,6vw,32px)}
+.wg .saved{background:linear-gradient(145deg,#b4f5dc,#77d6c5);color:#0d403c}
+.wg .finds{background:linear-gradient(145deg,#ffe2af,#ffad8d);color:#582819}
+.wg strong{font:650 38px/1.2 system-ui;margin:10px 0 2px}
+#whome .findsTile{position:relative;min-width:0;display:grid}
+#whome .findsTile .finds{width:100%;height:100%}
+#whome #fast{position:absolute;right:10px;top:10px;width:46px;height:46px;padding:0;align-items:center;justify-content:center;border-radius:50%;background:#fff9;color:#582819;box-shadow:none}
+#whome #fast:hover{background:#fff}
+#whome #fast svg{width:23px;height:23px;stroke-width:2.3}
+#whome #fast:focus-visible{outline:3px solid #582819;outline-offset:2px}
+.podcast{background:linear-gradient(115deg,#1556ac,#267fbc)}
+.quicklinks{text-align:center;margin:16px 0}
+@media(min-width:760px){.wg{grid-template-columns:repeat(4,1fr)}.wg .wide{grid-column:span 2}}
+#homeLookup{display:flex;align-items:center;background:#ffffff1f;border:1px solid #ffffff38;border-radius:19px;padding:0 14px;gap:10px;color:white;margin:0 0 15px}
+#homeLookup:focus-within{border-color:#b4f5dc}
+#whome #homeLookup svg{width:21px;height:21px;flex:none}
+#homeQuery{background:transparent;border:none;outline:none;color:white;font:16px system-ui;min-width:0;flex:1;height:52px;color-scheme:dark}
+#homeQuery::placeholder{color:#e4e4fa}
+#homeHits:empty{display:none}
+#homeHits:not(:empty)+.wg{display:none}
+#homeHits{background:white;color:#171435;border-radius:18px;overflow:hidden}
+#homeHits button,#homeHits p{display:block;width:100%;padding:14px 18px;background:white;color:#171435;border:0;border-bottom:1px solid #eee;font-size:16px;margin:0}
+#homeHits strong{color:#284ba5;font-size:22px}
+#homeHits button:last-child{background:#d9f7ed}
+#homeLookup,.search-row{position:relative}
+.recentBox{position:absolute;top:calc(100% + 5px);left:0;right:0;z-index:45;background:white;color:#182540;border-radius:18px;box-shadow:0 12px 32px #070d2544;max-height:min(42dvh,380px);overflow:auto;overscroll-behavior:contain}
+.recentBox[hidden]{display:none}
+.recentTitle,.recentItem{display:flex;align-items:center;border-bottom:1px solid #edf0f6;padding:0 6px 0 15px}
+.recentTitle{justify-content:space-between;font-size:14px;font-weight:600;color:#556079}
+body .recentBox button,#whome .recentBox button{cursor:pointer;background:white;border:none;color:#495475;min-width:44px;min-height:44px;font:22px system-ui}
+body .recentTitle button,#whome .recentTitle button{font-size:14px;color:#355fac}
+body .recentItem button:first-child,#whome .recentItem button:first-child{flex:1;text-align:left;font-size:17px;color:#182540;overflow-wrap:anywhere;padding:9px 0}
+body .recentItem button[aria-pressed=true],#whome .recentItem button[aria-pressed=true]{color:#a36400}
+body .recentItem button:hover,#whome .recentItem button:hover{background:#eff5ff}
+/* Shared study screens */
+:root{color-scheme:light;--night:#10192a;--panel:#1d2c45;--paper:#f5f8ff;--ink:#152740;--mint:#a0ead8;--gutter:clamp(12px,2.6vw,20px)}
+body:not(.homeOn){padding:8px var(--gutter) 76px;max-width:820px;background:var(--night);color:var(--paper)}
+body:not(.homeOn) #wmast{height:48px;max-width:none}
+body:not(.homeOn) .mode-buttons:not([hidden]){display:grid;grid-template-columns:1.2fr .9fr 1fr .8fr;box-sizing:border-box;position:sticky;top:48px;z-index:30;background:#223049;box-shadow:0 -5px var(--night),0 6px var(--night);margin:0 0 16px;max-width:none;height:52px;padding:4px;gap:2px;border-radius:16px}
+body:not(.homeOn) .mode-buttons button{width:100%;height:44px;min-width:0;font:500 clamp(13px,3.5vw,16px) system-ui;padding:0;color:#dae4f5;background:transparent;border-radius:12px}
+body:not(.homeOn) .mode-buttons button.current{background:var(--paper);color:var(--ink);font-weight:700}
+body button:focus-visible,body select:focus-visible,body input:focus-visible{outline:3px solid #48a3ef;outline-offset:2px}
+body .browse-wrapper,body .flashcard-wrapper{width:100%;max-width:none;margin:0;padding:0}
+body .studyPanel,#reading #toolbar{box-sizing:border-box;border-radius:20px;background:var(--panel);border:1px solid #34445e;padding:var(--gutter);margin:0 0 16px;max-width:none}
+#reading #toolbar{top:106px;box-shadow:0 -6px var(--night)}
+.studyHead{display:flex;align-items:center;gap:6px;margin:0 0 12px}
+.studyHead h2{color:var(--mint);font:650 16px system-ui;margin:0 auto 0 0;text-align:left}
+.studyHead h2 span{font-size:13px;letter-spacing:0.5px;margin-left:7px;font-weight:500}
+body .studyHead button,#reading .studyHead button{background:#304460;color:#f6f9ff;padding:0 12px;min-height:40px;border-radius:12px;font:550 14px system-ui;border:none}
+body .studyHead button:hover,#reading .studyHead button:hover{background:#405679}
+#reading #rl,#reading #rq,#topicQuery,#searchInput,#categoryFilter,#flashcardCategoryFilter{appearance:auto;min-width:0;color:var(--ink);background:var(--paper);border:none;border-radius:12px;padding:0 12px;min-height:48px;box-sizing:border-box;font:16px system-ui}
+#reading #rl{width:auto;flex:1}
+#reading #rl option,select option{color:var(--ink);background:white}
+#topicQuery{width:100%}
+#topicQuery::placeholder,#searchInput::placeholder,#reading #rq::placeholder{color:#576781;opacity:1}
+#reading .strip button,#reading #studyRow :is(select,button),#reading #options button{background:#374e70;color:white;border-radius:11px}
+#notice:not(:empty),.sheetMessage:not(:empty){display:block;color:#ffe1ae;font:14px/1.5 system-ui;margin-top:10px}
+#reading #options{max-height:min(48dvh,420px)}
+body .flashcard-category-row{margin:0}
+#flashcardCategoryFilter{width:100%;max-width:none}
+body .flashcard-status{color:#d6e6ff;line-height:1.6;margin:12px 0 0;font-size:14px}
+body .flashcard-controls,body .topic-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+body .flashcard-controls button,body .topic-actions button,body .back-to-topics-btn,body .ai-buttons button,body .secondary-buttons button,#unsuspendButtons button{color:var(--ink);background:#e2edff;min-height:44px;border:0;border-radius:12px;font-size:15px}
+body .flashcard-controls button{flex:1}
+body .flashcard-controls button:hover,body .topic-actions button:hover{background:var(--mint);color:var(--ink)}
+body .flashcard,body .result-item,body .category-card,#reading article,body .topic-detail-header{box-sizing:border-box;background:var(--paper);color:var(--ink);border-radius:18px}
+body .flashcard.empty{min-height:120px;height:auto;cursor:default;padding:24px}
+.empty #front{font:600 18px/1.5 system-ui!important;letter-spacing:0;color:#354866}
+body .category-grid{gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(148px,100%),1fr))}
+body .category-card{text-align:left;padding:16px;overflow-wrap:anywhere}
+body .category-card-name{font-size:18px;color:var(--ink)}
+body .category-card-count{color:#47607a}
+#results .no-results{color:#d5e1f5;background:var(--panel);border-radius:14px}
+@media(max-width:540px){
+ .studyHead h2 span{display:none}
+ .studyHead h2{font-size:15px}
+ body .studyHead button,#reading .studyHead button{padding:0 8px;font-size:13px}
+ body .studyPanel,#reading #toolbar{padding:11px}
+ body .category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #reading #options{max-height:42dvh}
+ #reading #studyRow{margin:0}
+}
+
+#wordsDialog.findsView{width:min(540px,95vw);padding:10px 14px 14px}
+#wordsDialog.findsView header{margin:0 0 5px;font-size:19px}
+#wordsDialog.findsView header button,#wordsDialog.findsView #wordClear{background:none;color:#395592;padding:0 3px;font-size:14px;min-height:36px}
+.findsView #wordFind{background:#f2f5fb;color:#182540;border:1px solid #dde4ef;border-radius:12px}
+#wordsDialog.findsView #findActions{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:5px;margin:7px 0}
+#wordsDialog.findsView #findActions button{font-size:clamp(12px,3.5vw,14px);min-height:38px;padding:5px 2px;font-weight:550}
+#wordsDialog #addFind{background:#dcf5ed;color:#125449}
+.findsView #capture:not([open]){display:none}
+#wordsDialog.findsView #findTotals{margin:4px 0 6px;color:#53617c}
+.findsView #wordRows>div{padding:6px 0;gap:0 4px;grid-template-columns:minmax(0,1fr) auto}
+.findsView #wordRows label{display:grid;grid-template-columns:25px minmax(0,1fr);align-items:center;gap:1px 6px;cursor:pointer;min-height:48px}
+.findsView #wordRows label input{grid-row:1/3;margin:0;accent-color:#124b46}
+.findsView #wordRows strong{font-size:20px;color:#244d9d;margin-right:7px}
+.findsView #wordRows label span{font-size:15px;color:#146458}
+.findsView #wordRows label small{font-size:14px;color:#394860}
+.findsView #wordRows details.context{grid-column:2;grid-row:1;align-self:center}
+.findsView #wordRows details.context[open]{grid-column:1/-1;grid-row:2;padding-left:30px}
+.findsView #wordRows summary{list-style:none;cursor:pointer;min-width:40px;line-height:40px;text-align:center;color:#3c4680}
+.findsView #wordRows summary::-webkit-details-marker{display:none}
+.findsView #wordRows details[open] summary{text-align:left}
+.findsView #wordRows details button{min-height:36px;padding:6px 10px;font-size:14px;margin-right:6px}
+.findsView #wordMore{width:100%;margin-top:6px}
+#whome .sentenceTile{background:linear-gradient(115deg,#17615f,#187875)}
+#wordsDialog .favorite,body .wordAction,#reading article .wordAction{min-width:42px;min-height:42px;color:#324264;background:#eef2fa;border-radius:12px;cursor:pointer;border:none;font-size:16px}
+body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#reading article .wordAction[aria-pressed=true]{background:#fff0c9;color:#80500b}
+.findsView #wordRows>div{grid-template-columns:minmax(0,1fr) 42px 38px}
+.findsView #wordRows details.context{grid-column:3}
+.findsView #wordRows .favorite{grid-column:2;grid-row:1;padding:0;font-size:22px}
+#whome .recentItem button.pin,.recentItem button.pin{font-size:12px;min-width:38px;padding:0 3px}
+#cardStar{text-align:center;margin:6px auto}
+#wordRows .origin{display:block;color:#416963;font-size:13px}
+#homeHits .hitRow{display:flex;align-items:center;background:white}
+#homeHits .hitRow button.favorite{width:46px;flex:none;background:white;padding:0;font-size:23px;text-align:center;color:#775315}
+#whome .recentItem .favorite{background:white;min-width:38px;padding:0;text-align:center}
 </style>
 </head>
 
-<body>
+<body class="homeOn">
 
 <!-- =======================================================
      APP HEADER
      ======================================================= -->
-<h1>Chinese Dictionary</h1>
+<div id=wmast><button id=goHome lang="zh" aria-label="中文词典 · 返回首页">中文词典</button><small id=wdate></small></div>
 
 <!-- Main app navigation -->
-<div class="mode-buttons">
+<div class="mode-buttons" hidden>
     <button id="dictionaryModeBtn">Dictionary</button>
-    <button id="browseModeBtn">Browse Topics</button>
-    <button id="readBtn">Reading 阅读</button>
-    <button id="flashcardModeBtn">Flashcards</button>
+    <button id="browseModeBtn">Topics</button>
+    <button id="readBtn">Reading</button>
+    <button id="flashcardModeBtn">Cards</button>
 </div>
 
 <!-- =====================================================
@@ -637,22 +814,40 @@ body.readMode{padding:8px 12px 80px}
      Search vocabulary and filter results by parent topic.
      ===================================================== -->
 <section id="reading" style="display:none">
-<div id=toolbar>
-<div class=strip><select id=rl aria-label="Reading library"></select><button id=rStop hidden>Stop</button><button class=openWords>Words</button><button id=tools aria-expanded=false aria-controls=options>Options</button></div>
-<div id=options hidden>
+<div id=toolbar><div class=studyHead><h2>Reading<span lang=zh>阅读</span></h2><button class=openWords>Saved Words</button><button class=onlineOpen>Online finds</button></div>
+<div class=strip><select id=rl aria-label="Reading library"><option value="" disabled>Choose transcript</option></select><button id=rStop hidden>Stop</button><button id=tools aria-expanded=false aria-controls=options>Options</button></div>
+<div id=options hidden><button onclick="document.getElementById('goHome').click()">← Home</button>
 <div class=bar><input type=search id=rq placeholder="Search transcript"><label><input type=checkbox id=rs> ★ Saved</label></div>
 <div id=studyRow><label><input type=checkbox checked id=rp> Pinyin</label><label><input type=checkbox checked id=re> English</label><select id=rPages aria-label="Jump to time"></select><button id=attach aria-label="Choose audio"><span>Choose </span>Audio</button><input hidden type=file id=ra accept="audio/*,.m4a"><select id=rateR aria-label="Speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option></select><select id=repeatR aria-label="Repeat"><option value=1>Play once</option><option value=3>3 plays</option><option value=5>5 plays</option></select></div>
 <audio controls hidden id=player></audio>
-<details><summary>Library &amp; export</summary><div class=bar><button id=retryLib>Reload library</button><button id=rExport>Export ★ to Anki</button><label>Import JSON <input type=file id=ri accept=".json"></label></div><small>Stars stay in this browser. Reattach audio after reopening. Tap blue words for definitions.</small></details>
+<details><summary>Library &amp; export</summary><div class=bar><button id=retryLib>Reload library</button><button class=sentenceLink>Saved Sentences</button><button id=rExport>Export ★ to Anki</button><label>Import JSON <input type=file id=ri accept=".json"></label></div><small>Stars stay in this browser. Reattach audio after reopening. Tap blue words for definitions.</small></details>
 </div>
 <div id=notice role=status></div>
 </div>
 <div id=rbody hidden><div id=rList></div><div id=rEnd></div></div></section>
-<div id="dictionarySection"><div style="text-align:center;margin-bottom:14px"><button class=openWords>My words</button> <button class=onlineOpen>Online finds</button></div>
-    <div class="search-container">
+<section id=whome>
+<form id=homeLookup role=search>
+<svg aria-hidden=true viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+<input type=search id=homeQuery aria-label="Search dictionary" placeholder="Search Hanzi, Pinyin or English" autocomplete=off enterkeyhint=search>
+</form><div id=homeHits></div>
+<div class=wg>
+<button id=wsearch class="destination dictTile"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg><b>Dictionary</b><span>Look up a word</span></button>
+<button id=wtopics class="destination topicsTile"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><b>Topics</b><span>Browse by category</span></button>
+<button id=wread class="destination podcast"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/></svg><b>Reading</b><span>Podcast transcripts</span><span id=episode hidden></span><span id=episodesub hidden></span></button>
+<button id=wcards class="destination practice"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M5 4h14M9 14h6"/></svg><b>Cards</b><span>Review flashcards</span></button>
+<button class="openWords saved"><svg viewBox="0 0 24 24"><path d="M6 3H18V21L12 17L6 21Z"/></svg><strong id=wc>0</strong><b>Saved Words</b></button>
+<div class="findsTile">
+<button class="onlineOpen finds"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12H22"/></svg><strong id=fc>0</strong><b>Online finds</b></button>
+<button id="fast" type="button" aria-label="Add an online find" title="Add an online find"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+</div>
+<button id=sentences class="wide sentenceTile"><b>Saved Sentences</b><span id=sc>Star a passage in Reading</span><i>→</i></button>
+<button id=drill hidden class="wide practice"><b id=drillName></b><span id=drillText></span><i>→</i></button>
+</div></section>
+<div id="dictionarySection" style="display:none">
+    <div class="search-container studyPanel"><div class=studyHead><h2>Dictionary<span lang=zh>词典</span></h2><button class=openWords>Saved Words</button><button class=onlineOpen>Online finds</button></div>
         <div class="search-row">
             <input id="searchInput"
-                   placeholder="Type to search (Hanzi, Pinyin, or English)..."
+                   aria-label="Dictionary search" placeholder="Hanzi, Pinyin or English"
                    autocomplete="off">
 
             <select id="categoryFilter" aria-label="Topic">
@@ -673,7 +868,7 @@ body.readMode{padding:8px 12px 80px}
 <div id="browseSection" style="display:none;">
     <div class="browse-wrapper">
         <div id="categoryBrowseView">
-            <h2 class="browse-heading">Browse Topics</h2>
+            <div class=studyPanel><div class=studyHead><h2>Topics<span lang=zh>主题</span></h2><button class=openWords>Saved Words</button><button class=onlineOpen>Online finds</button></div><input type=search id=topicQuery aria-label="Filter topics" placeholder="Find a topic"><div class=sheetMessage>Loading topics…</div></div>
             <div id="categoryGrid" class="category-grid"></div>
         </div>
 
@@ -696,24 +891,24 @@ body.readMode{padding:8px 12px 80px}
      FLASHCARD MODE
      Runs category-based SRS review sessions.
      ===================================================== -->
-<div id="flashcardSection" style="display:none;"><div style="text-align:center;margin-bottom:14px"><button class=openWords>My words</button> <button class=onlineOpen>Online finds</button></div>
+<div id="flashcardSection" style="display:none;">
     <div class="flashcard-wrapper">
 
-        <div class="flashcard-category-row">
-            <label for="flashcardCategoryFilter">Study Topic</label>
-            <select id="flashcardCategoryFilter">
+        <div class=studyPanel><div class=studyHead><h2>Cards<span lang=zh>闪卡</span></h2><button class=openWords>Saved Words</button><button class=onlineOpen>Online finds</button></div><div class="flashcard-category-row">
+            <select id="flashcardCategoryFilter" aria-label="Study topic">
                 <option value="">All Topics</option>
             </select>
         </div>
 
-        <div class="flashcard-controls">
+        <div class="flashcard-status" id="status"></div></div>
+<div class="flashcard-controls" id=cardNav>
             <button onclick="prevCard()">Previous</button>
             <button onclick="nextCard()">Next</button>
         </div>
 
-        <div class="flashcard-status" id="status"></div>
+        
 
-        <div class="flashcard" onclick="flipCard()">
+        <div id=cardStar></div><div class="flashcard" onclick="flipCard()">
             <div id="front" class="card-front">Loading...</div>
 
             <div id="back" class="card-back">
@@ -763,21 +958,26 @@ body.readMode{padding:8px 12px 80px}
     </div>
 </div>
 
-<dialog id=wordsDialog aria-label="My words">
-<header><span id=wordsTitle>My words · 生词本</span><form method=dialog><button>Close</button></form></header>
+<dialog id=wordsDialog aria-label="Saved Words">
+<header><span id=wordsTitle>Saved Words · 生词本</span><form method=dialog><button>Close</button></form></header>
 <div id=wordList>
-<details hidden id=capture><summary>＋ Add an online find</summary>
+<input id=wordFind type=search aria-label="Search saved vocabulary" placeholder="Search words or episodes">
+<nav id=findActions><button id=addFind hidden>＋ Add find</button><button id=wordPlay>Study cards</button><button id=wordExport>Export to Anki</button></nav>
+<details hidden id=capture><summary hidden>New find</summary>
 <form id=findForm>
-<label>Word or phrase<input id=cn required maxlength=500 lang=zh placeholder="Paste Chinese text"></label>
+<label>Screenshot for reference<input id=photo type=file accept="image/*"></label>
+<img hidden id=reference alt="Selected screenshot" style="max-width:100%;max-height:34vh;object-fit:contain">
+<small>Preview only. Copy text from your screenshot and paste it below. The image stays on this device.</small>
+<label>Chinese word or phrase<input id=cn required maxlength=500 lang=zh placeholder="Paste Chinese text"></label>
+<button type=button id=match>Look up in class dictionary</button><small id=matchInfo role=status></small>
 <label>Pinyin (optional)<input id=pin maxlength=1000></label>
-<label>English meaning or study note<input id=meaning required maxlength=1500></label>
+<label>Meaning or note (optional)<input id=meaning maxlength=1500></label>
 <label>Source link (optional)<input type=url id=sourceURL placeholder="https://…" maxlength=3000></label>
 <label>Original caption or example (optional)<textarea id=exampleText rows=3 maxlength=5000></textarea></label>
 <nav><button type=submit>Save find</button><button type=button id=cancelFind>Cancel</button></nav>
-</form></details><input id=wordFind type=search placeholder="Search words or episodes">
-<nav><small id=wordCount></small><button id=wordClear>Clear selection</button></nav>
-<nav><button id=wordPlay>Study cards</button><button id=wordExport>Export to Anki</button></nav>
-<p>Check words for a custom set or study all matches. Saved on this browser.</p>
+</form></details>
+<nav id=findTotals><small id=wordCount></small><button id=wordClear>Clear selection</button></nav>
+<p id=wordTip>Check words for a custom set or study all matches. Saved on this browser.</p>
 <div id=wordRows></div><button id=wordMore>Show more</button></div>
 <div id=wordPractice hidden><nav><button id=wordBack>← List</button><span id=wordNumber></span></nav>
 <button id=wordFace></button><nav><button id=wordPrev>Previous</button><button id=wordNext>Next →</button></nav></div></dialog>
@@ -815,9 +1015,20 @@ let studyCategory = "";
    Downloads the Google Sheet, builds cards, populates topic
    controls, and prepares the first flashcard session.
    ========================================================= */
+let sheetState='loading'
+const topicQuery=document.getElementById('topicQuery')
+function filterTopics(){
+ let count=0
+ for(const tile of document.querySelectorAll('#categoryGrid .category-card')){
+  tile.hidden=!tile.querySelector('.category-card-name').textContent.toLowerCase().includes(topicQuery.value.trim().toLowerCase())
+  if(!tile.hidden)count++
+ }
+ document.querySelector('.sheetMessage').textContent=count?'':sheetState==='loading'?'Loading topics…':sheetState==='failed'?'Class vocabulary unavailable. Check your connection and reload.':'No matching topics.'
+}
+topicQuery.oninput=filterTopics
 async function load() {
     const res = await fetch(SHEET_URL);
-    const text = await res.text();
+    if(!res.ok)throw Error("Sheet unavailable");const text = await res.text();
 
     dictionary = parseCSV(text); window.refreshReading();
 
@@ -832,7 +1043,7 @@ async function load() {
     }));
 
     populateCategoryControls();
-    renderCategoryGrid();
+    sheetState="ready";renderCategoryGrid();filterTopics();
     buildSession();
     show(0);
 
@@ -1029,6 +1240,7 @@ function openTopic(category) {
             ${entry.example ? `<div class="example">${escapeHTML(entry.example)}</div>` : ""}
         </div>
     `).join("");
+    Array.from(document.getElementById('topicWordList').children).forEach((row,i)=>row.append(vocab.action(words[i])))
 }
 
 /* Returns from a topic detail page to the topic tile grid */
@@ -1058,6 +1270,13 @@ function studyCurrentTopic() {
 
 /* Shows one main app section and hides the other two */
 function showSection(section) {
+ window.scrollTo(0,0)
+ document.body.classList.toggle('homeOn',section==='home')
+ document.querySelector('.mode-buttons').hidden=section==='home'
+ document.getElementById('whome').hidden=section!=='home'
+
+ document.querySelectorAll('.mode-buttons button').forEach(b=>b.classList.toggle('current',b.id===({dictionary:'dictionaryModeBtn',browse:'browseModeBtn',reading:'readBtn',flashcards:'flashcardModeBtn'})[section]))
+
  document.body.classList.toggle('readMode',section==='reading')
 
     document.getElementById("reading").style.display = section === "reading" ? "block" : "none";
@@ -1143,12 +1362,17 @@ function updateStatus() {
 
 /* Displays one flashcard and resets it to the front side */
 function show(i) {
+    document.getElementById('cardStar').replaceChildren();const empty=!sessionCards.length
+    document.querySelector('.flashcard').classList.toggle('empty',empty)
+    document.getElementById('cardNav').style.display=empty?'none':'flex'
+    document.getElementById('status').style.display=allCards.length?'block':'none'
+
     hideAISentence();
 
     if (!sessionCards.length) {
         document.getElementById("front").innerText = mode === "unsuspend"
             ? "No suspended cards."
-            : "Session complete!";
+            : sheetState==='loading'?'Loading class cards…':sheetState==='failed'?'Class vocabulary unavailable. Check your connection and reload.':!allCards.length?'No class cards available.':"Session complete!";
 
         document.getElementById("front").style.display = "block";
         document.getElementById("back").style.display = "none";
@@ -1166,6 +1390,7 @@ function show(i) {
     const front = document.getElementById("front");
     const backHanzi = document.getElementById("backHanzi");
 
+    document.getElementById("cardStar").replaceChildren(vocab.action(c));
     front.innerText = c.hanzi;
     backHanzi.innerText = c.hanzi;
 
@@ -1516,7 +1741,7 @@ document.addEventListener("keydown", e => {
 ;(()=>{
 const $=id=>document.getElementById(id), a=$('player'), esc=escapeHTML, key='sj.reader.v1.',msg=s=>$('notice').textContent=s
 let books=[],book,pg=0,src='',end=null,timer,left,start,idx=new Map()
-function store(k,v){try{localStorage.setItem(key+k,JSON.stringify(v))}catch{msg('Storage full or disabled. Changes are temporary. Keep the original JSON.')}}
+function store(k,v){try{localStorage.setItem(key+k,JSON.stringify(v));return true}catch{msg('Storage full or disabled. Changes are temporary. Keep the original JSON.')}}
 function validate(o){
  if(typeof o?.title!=='string'||!o.title.trim()||!Array.isArray(o.passages)||!o.passages.length||o.passages.length>20000)throw Error('Expected a title and 1–20,000 passages.')
  let prev=-1
@@ -1534,7 +1759,7 @@ new MutationObserver(()=>{if($('reading').style.display==='none')stop()}).observ
 function openBook(i,entry=books[i]){
  ++request;active=String(i);
  stop();a.removeAttribute('src');a.load();URL.revokeObjectURL(src);src='';$('ra').value=''
- book=entry;$('rl').value=i;$('rq').value='';$('rs').checked=false;$('rbody').hidden=false;a.hidden=true;$('rStop').hidden=true;pg=0;store('last',i);draw()
+ book=entry;collect(i,entry);$('episode').textContent=book.title;$('episodesub').textContent=book.passages.length.toLocaleString()+' passages · Start reading';$('rl').value=i;$('rq').value='';$('rs').checked=false;$('rbody').hidden=false;a.hidden=true;$('rStop').hidden=true;pg=0;store('last',i);draw()
 }
 function add(o){$('rl').add(new Option('Private · '+o.title,books.length));books.push(o)}
 const hosted=new Map()
@@ -1574,11 +1799,15 @@ async function catalog(){
    const id='web-'+item.id
    if(hosted.has(id))continue
    hosted.set(id,item)
+   const prior=get('stars.'+id,[])
+   if(Array.isArray(prior)&&prior.some(i=>!saved.some(x=>x.source===id&&x.pos===i))&&id!==last){
+    readJSON(item.file).then(o=>collect(id,{...validate(o),stars:get('stars.'+id,[])})).catch(()=>{})
+   }
    $('rl').add(new Option(item.title,id))
   }
   if(!hosted.size)throw Error()
   if(ticket===request && (!book||hosted.has(last)))await choose(hosted.has(last)?last:hosted.keys().next().value)
- }catch{msg('Online library unavailable. Open the deployed site or import a JSON file below.')}
+ }catch{msg('Library unavailable. Open Options → Library & export to import a transcript.')}
 }
 $('rl').onchange=()=>choose($('rl').value)
 $('retryLib').onclick=()=>location.reload()
@@ -1603,7 +1832,43 @@ function clip(i){
 }
 function finish(){if(end===null)return;a.pause();if(--left>0)timer=setTimeout(play,1500);else end=null}
 a.onended=finish;setInterval(()=>{if(end!==null&&!a.paused&&a.currentTime>=end)finish()},45)
-function toggle(i){book.stars=book.stars.includes(i)?book.stars.filter(n=>n!==i):[...book.stars,i];if(hosted.has(active))store('stars.'+active,book.stars);else store('books',books)}
+let saved=get('sentenceIndex',[])
+if(!Array.isArray(saved))saved=[]
+function countSentences(){
+ $('sc').textContent=saved.length?saved.length+' saved · Review passages':'Star a passage in Reading'
+}
+function collect(source,b){
+ source=String(source)
+ const fresh=(b.stars||[]).filter(i=>b.passages[i]&&!saved.some(x=>x.source===source&&x.pos===i)).map(i=>{
+  const p=b.passages[i]
+  return {source,pos:i,hanzi:p.hanzi,pinyin:p.pinyin,english:p.english,title:b.title,time:p.timestamp||''}
+ })
+ if(fresh.length){saved=[...fresh,...saved];store('sentenceIndex',saved)}
+ countSentences()
+}
+function forget(w){
+ const source=w.source
+ if(source.startsWith('web-')){
+  const remaining=get('stars.'+source,[]).filter(i=>i!==w.pos)
+  if(!store('stars.'+source,remaining))return false
+  if(String(active)===source)book.stars=remaining
+ }else if(books[source]){
+  const original=books[source].stars
+  books[source].stars=original.filter(i=>i!==w.pos)
+  if(!store('books',books)){books[source].stars=original;return false}
+ }
+ saved=saved.filter(x=>x.source!==source||x.pos!==w.pos)
+ store('sentenceIndex',saved);countSentences()
+ return true
+}
+function toggle(i){
+ if(book.stars.includes(i)){forget({source:String(active),pos:i});return}
+ book.stars.push(i)
+ if(!(hosted.has(active)?store('stars.'+active,book.stars):store('books',books))){book.stars.pop();return}
+ collect(active,book)
+}
+window.sentenceShelf={all:()=>saved,remove(w){if(!forget(w))return false;draw();return true}}
+countSentences()
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s]/g,'')
 let ids=[],lo=0,hi=0,filtered=false,dictRef,frame=0
 const list=$('rList'),batch=12
@@ -1678,6 +1943,7 @@ for(const [id,label] of Object.entries({browseModeBtn:'Topics',readBtn:'Reading'
  const b=$(id),orig=b.textContent
  new MutationObserver(()=>{b.textContent=document.body.classList.contains('readMode')?label:orig}).observe(document.body,{attributes:true,attributeFilter:['class']})
 }
+books.forEach((b,i)=>collect(i,b))
 window.refreshReading=draw;catalog()
 })()
 
@@ -1685,70 +1951,108 @@ const vocab=(()=>{
  const key='sj.words.v1',el=id=>document.getElementById(id),dlg=el('wordsDialog'),esc=escapeHTML
  let words=[],selected=new Set(),deck=[],at=0,flipped=false,storageOK=true,limit=50
  try{words=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(words))throw Error()}catch{storageOK=false;words=[]}
- let online=false,editing=null
- const id=w=>JSON.stringify([!!w.online,w.hanzi,w.pinyin||'',w.english||''])
+ let online=false,editing=null,sentences=false
+ const id=w=>w.source!==undefined?JSON.stringify([w.source,w.pos]):JSON.stringify([!!w.online,w.hanzi,w.pinyin||'',w.english||''])
  const has=w=>words.some(x=>id(x)===id(w))
  function save(next){
   try{if(!storageOK)throw Error();localStorage.setItem(key,JSON.stringify(next))}
   catch{alert('Unable to save changes. Check browser storage.');return false}
-  words=next;sync();return true
+  words=next;sync();widgets();return true
  }
- function sync(){
-  document.querySelectorAll('.wordAction').forEach(b=>b.textContent=has(b.entry)?'✓ Saved · My words':'＋ Save word')
+ function paint(b){
+  const on=has(b.entry)
+  b.textContent=(on?'★':'☆')+(b.compact?'':on?' In Saved Words':' Save word')
+  b.setAttribute('aria-pressed',String(on))
+  b.setAttribute('aria-label',(on?'Remove from Saved Words':'Save to Saved Words')+' · '+b.entry.hanzi)
  }
- function action(d,context={}){
+ function sync(){document.querySelectorAll('.wordAction').forEach(paint)}
+ function action(d,context={},compact=false){
   const b=document.createElement('button')
-  b.className='wordAction';b.entry=d;b.type='button'
-  b.textContent=has(d)?'✓ Saved · My words':'＋ Save word'
-  b.onclick=()=>{
-   if(has(d)){open();return}
-   save([{hanzi:d.hanzi,pinyin:d.pinyin||'',english:d.english||'',...context},...words])
+  b.className='wordAction favorite';b.compact=compact;b.type='button'
+  b.entry={hanzi:d.hanzi,pinyin:d.pinyin||'',english:d.english||'',...context}
+  paint(b)
+  b.onclick=e=>{
+   e.stopPropagation()
+   const w=b.entry
+   if(has(w)){if(save(words.filter(x=>id(x)!==id(w))))selected.delete(id(w))}
+   else save([w,...words])
+   paint(b)
   }
   return b
  }
  function lookup(out,d,p,title){
   out.replaceChildren([d.hanzi,d.pinyin,d.english].join(' · '),document.createElement('br'),action(d,{sentence:p.hanzi,title,time:p.timestamp||''}))
  }
- const matches=()=>words.filter(w=>!!w.online===online&&[w.hanzi,w.pinyin,w.english,w.title,w.url,w.sentence].join(' ').toLowerCase().includes(el('wordFind').value.trim().toLowerCase()))
- const chosen=()=>selected.size?words.filter(w=>selected.has(id(w))):matches()
+ const pool=()=>sentences?window.sentenceShelf.all():words.filter(w=>!!w.online===online)
+ const matches=()=>pool().filter(w=>[w.hanzi,w.pinyin,w.english,w.title,w.url,w.sentence].join(' ').toLowerCase().includes(el('wordFind').value.trim().toLowerCase()))
+ const chosen=()=>(selected.size?pool().filter(w=>selected.has(id(w))):matches()).filter(w=>!w.online||w.english||w.pinyin)
  function summary(){
-  el('wordCount').textContent=selected.size?selected.size+' selected across all searches':matches().length+' of '+words.filter(w=>!!w.online===online).length+' words'
+  el('wordCount').textContent=selected.size?selected.size+' selected across all searches':matches().length+' of '+pool().length+(sentences?' passages':' words')
+  if(online&&!selected.size){
+   const n=matches().length
+   el('wordCount').textContent=(el('wordFind').value.trim()?'Matches':'Newest first')+' · '+Math.min(limit,n)+' of '+n
+   el('wordMore').textContent='Show '+Math.max(0,Math.min(10,n-limit))+' more'
+  }
   el('wordClear').hidden=!selected.size
   el('wordPlay').disabled=el('wordExport').disabled=!chosen().length
  }
  function render(){
-  const rows=matches(),box=el('wordRows');box.textContent=rows.length?'':online?'No matches. Use Add an online find to save a phrase.':words.some(w=>!w.online)?'No matches.':'Tap a blue word in Reading and choose Save word.'
+  const rows=matches(),box=el('wordRows');box.textContent=rows.length?'':sentences?(pool().length?'No matches.':'Tap ☆ beside a timestamp in Reading to save a passage.'):online?(el('wordFind').value.trim()?'No matches.':'Tap ＋ Add find to save your first phrase.'):words.some(w=>!w.online)?'No matches.':'Tap a blue word in Reading and choose Save word.'
   for(const w of rows.slice(0,limit)){
    const row=document.createElement('div')
-   row.innerHTML='<label><input type="checkbox"> <strong lang="zh">'+esc(w.hanzi)+'</strong> '+esc(w.pinyin)+'<br>'+esc(w.english)+'</label><button>Remove</button>'
+   row.innerHTML='<label><input type="checkbox"> <strong lang="zh">'+esc(w.hanzi)+'</strong> '+esc(w.pinyin)+'<br>'+esc(w.english||'Add a meaning before review')+'</label><button>Remove</button>'
+   if(sentences){
+    const meta=document.createElement('small');meta.className='origin';meta.textContent=[w.title,w.time].filter(Boolean).join(' · ');row.querySelector('label').append(meta)
+   }
    if(!online&&w.sentence){const t=document.createElement('details');t.innerHTML='<summary>'+esc(w.title)+' · '+esc(w.time)+'</summary>'+esc(w.sentence);row.append(t)}
    const c=row.querySelector('input');c.checked=selected.has(id(w))
    c.onchange=()=>{if(c.checked)selected.add(id(w));else selected.delete(id(w));summary()}
-   row.querySelector('button').onclick=()=>{if(confirm('Remove '+w.hanzi+' from '+(online?'Online finds':'My words')+'?')&&save(words.filter(x=>id(x)!==id(w)))){selected.delete(id(w));render()}}
+   row.querySelector('button').onclick=()=>{if(confirm('Remove '+w.hanzi+' from '+(sentences?'Saved Sentences':online?'Online finds':'Saved Words')+'?')&&(sentences?window.sentenceShelf.remove(w):save(words.filter(x=>id(x)!==id(w))))){selected.delete(id(w));render()}}
    if(online){
-    const ctx=document.createElement('div');ctx.className='context'
-    const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>form(w);ctx.append(edit)
+    const label=row.querySelector('label'),remove=row.querySelector('button')
+    const phrase=document.createElement('span'),meaning=document.createElement('small')
+    phrase.innerHTML='<strong lang="zh">'+esc(w.hanzi)+'</strong>'+esc(w.pinyin)
+    meaning.textContent=w.english||'No meaning added'
+    label.replaceChildren(c,phrase,meaning)
+    const ctx=document.createElement('details');ctx.className='context'
+    const menu=document.createElement('summary');menu.textContent='•••';menu.setAttribute('aria-label','Options for '+w.hanzi);ctx.append(menu)
+    const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>form(w);ctx.append(edit,remove)
     if(w.url){try{const url=new URL(w.url);if(['https:','http:'].includes(url.protocol)){
      const link=document.createElement('a');link.href=url.href;link.textContent=url.hostname;link.target='_blank';link.rel='noopener noreferrer';ctx.append(' ',link)
     }}catch{}}
     if(w.sentence){const text=document.createElement('p');text.textContent=w.sentence;ctx.append(text)}
-    row.append(ctx)
+    row.append(action(w,{sentence:w.sentence,title:w.url||'Online finds',time:''},true),ctx)
    }
    box.append(row)
   }
   el('wordMore').hidden=rows.length<=limit;summary()
  }
  function list(){el('wordList').hidden=false;el('wordPractice').hidden=true;render()}
+ let imageURL=''
+ function clearImage(){URL.revokeObjectURL(imageURL);imageURL='';el('reference').hidden=true;el('reference').removeAttribute('src');el('photo').value=''}
+ dlg.addEventListener('close',clearImage)
+ el('photo').onchange=()=>{const file=el('photo').files[0];if(file){clearImage();imageURL=URL.createObjectURL(file);el('reference').src=imageURL;el('reference').hidden=false}}
+ el('match').onclick=()=>{
+  const d=dictionary.find(x=>x.hanzi===el('cn').value.trim())
+  el('matchInfo').textContent=d?' Match found. Check the meaning before saving.':dictionary.length?' No exact match. Save now and edit later.':' Dictionary unavailable. You can still save.'
+  if(d){if(!el('pin').value)el('pin').value=d.pinyin;if(!el('meaning').value)el('meaning').value=d.english}
+ }
+ el('addFind').onclick=()=>{const expand=!el('capture').open;form(null);el('capture').open=expand;if(expand)el('cn').focus()}
+ el('fast').onclick=()=>{open(true);el('capture').open=true;el('cn').focus()}
  function form(w){
+  clearImage();el('matchInfo').textContent=''
+
   editing=w;el('findForm').reset()
   if(w){for(const [k,v] of Object.entries({cn:w.hanzi,pin:w.pinyin,meaning:w.english,sourceURL:w.url,exampleText:w.sentence}))el(k).value=v||''}
   el('capture').open=!!w;dlg.scrollTop=0
  }
  function open(isOnline=false){
-  online=isOnline===true;selected.clear();limit=50;el('wordFind').value=''
-  el('wordsTitle').textContent=online?'Online finds · 网摘':'My words · 生词本'
+  sentences=isOnline==='sentences';online=isOnline===true;selected.clear();limit=online?10:50;
+  dlg.classList.toggle('findsView',online);el('addFind').hidden=!online;el('wordTip').hidden=online;
+  el('wordMore').textContent=online?'Show 10 more':'Show more';el('wordFind').value=''
+  el('wordsTitle').textContent=sentences?'Saved Sentences':online?'Online finds · 网摘':'Saved Words · 生词本'
   dlg.setAttribute('aria-label',el('wordsTitle').textContent)
-  el('wordFind').placeholder=online?'Search finds or source website':'Search words or episodes'
+  el('wordFind').placeholder=sentences?'Search passages or episodes':online?'Search finds or source website':'Search words or episodes'
   el('capture').hidden=!online;form(null);list();if(!dlg.open)dlg.showModal()
  }
  el('cancelFind').onclick=()=>form(null)
@@ -1756,11 +2060,11 @@ const vocab=(()=>{
   e.preventDefault()
   const val=k=>el(k).value.trim()
   const w={online:true,hanzi:val('cn'),pinyin:val('pin'),english:val('meaning'),sentence:val('exampleText'),url:val('sourceURL')}
-  if(!w.hanzi||!w.english)return alert('Enter Chinese text and a meaning or note.')
+  if(!w.hanzi)return alert('Enter Chinese text.')
   if(w.url&&!/^https?:\/\//i.test(w.url))return alert('Use an http or https link.')
   if(words.some(x=>x!==editing&&id(x)===id(w)))return alert('Already saved in Online finds.')
   if(save(editing?words.map(x=>x===editing?w:x):[w,...words])){
-   selected.clear();el('wordFind').value='';form(null);render()
+   selected.clear();limit=10;el('wordFind').value='';form(null);render()
   }
  }
  document.querySelectorAll('.onlineOpen').forEach(b=>b.onclick=()=>open(true))
@@ -1775,21 +2079,126 @@ const vocab=(()=>{
  el('wordNext').onclick=()=>move(at+1);el('wordPrev').onclick=()=>move(at-1)
  el('wordFace').onclick=()=>{flipped=!flipped;card()}
  el('wordBack').onclick=list
- el('wordFind').oninput=()=>{limit=50;render()}
- el('wordMore').onclick=()=>{limit+=50;render()}
+ el('wordFind').oninput=()=>{limit=online?10:50;render()}
+ el('wordMore').onclick=()=>{limit+=online?10:50;render()}
  el('wordClear').onclick=()=>{selected.clear();summary()}
  el('wordExport').onclick=()=>{
   const clean=s=>esc(s).replace(/[\t\r\n]/g,' ')
   const lines=chosen().map(w=>clean(w.hanzi)+'\t'+[w.pinyin,w.english,w.sentence].filter(Boolean).map(clean).join('<br>'))
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['#separator:tab\n#html:true\n'+lines.join('\n')],{type:'text/plain;charset=utf-8'}));a.download=online?'Online-Finds-Anki.txt':'My-Words-Anki.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['#separator:tab\n#html:true\n'+lines.join('\n')],{type:'text/plain;charset=utf-8'}));a.download=sentences?'Saved-Sentences-Anki.txt':online?'Online-Finds-Anki.txt':'Saved-Words-Anki.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
  }
+ el('sentences').onclick=()=>open('sentences')
+ document.querySelectorAll('.sentenceLink').forEach(b=>b.onclick=()=>open('sentences'))
  document.querySelectorAll('.openWords').forEach(b=>b.onclick=open)
+ function widgets(){
+  const personal=words.filter(w=>!w.online),n=Math.min(personal.length,10)
+  el('wc').textContent=personal.length;el('fc').textContent=words.length-personal.length
+  el('drill').hidden=!n;el('drillName').textContent=n?'Practice '+n+' saved word'+(n===1?'':'s'):'Study class cards'
+  el('drillText').textContent=n?'Newest first · Repeat the same set':'Open your class review'
+  el('drill').onclick=()=>{
+   if(!n){el('flashcardModeBtn').click();return}
+   open(false);personal.slice(0,n).forEach(w=>selected.add(id(w)));render();el('wordPlay').click()
+  }
+ }
+ widgets()
  return {lookup,action}
 })()
 
-/* Start the application */
-load();
-</script>
+document.getElementById('goHome').onclick=()=>{homeQuery.value='';homeHits.replaceChildren();showSection('home');window.scrollTo(0,0)}
+document.getElementById('wsearch').onclick=()=>{document.getElementById('dictionaryModeBtn').click();document.getElementById('searchInput').focus()}
+document.getElementById('wtopics').onclick=()=>{document.getElementById('browseModeBtn').click();window.scrollTo(0,0)}
+document.getElementById('wcards').onclick=()=>{document.getElementById('flashcardModeBtn').click();window.scrollTo(0,0)}
+document.getElementById('wread').onclick=()=>document.getElementById('readBtn').click()
+document.getElementById('wdate').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})
+showSection('home')
+const homeQuery=document.getElementById('homeQuery'),homeHits=document.getElementById('homeHits')
+function openMatch(value){
+ recentSearches.close();recentSearches.remember(value)
+ document.getElementById('dictionaryModeBtn').click()
+ const input=document.getElementById('searchInput')
+ input.value=value;displayResults(search(value));homeQuery.value='';homeHits.replaceChildren();window.scrollTo(0,0)
+}
+function previewMatches(){
+ const q=homeQuery.value.trim().toLowerCase();homeHits.replaceChildren()
+ if(!q)return
+ const matches=dictionary.filter(d=>[d.hanzi,d.pinyin,d.english].some(v=>String(v||'').toLowerCase().includes(q)))
+ for(const d of matches.slice(0,6)){
+  const b=document.createElement('button'),h=document.createElement('strong')
+  h.textContent=d.hanzi;b.append(h,'  '+d.pinyin,document.createElement('br'),d.english)
+  b.onclick=()=>openMatch(d.hanzi||q)
+  const line=document.createElement('div');line.className='hitRow';line.append(b,vocab.action(d,{},true));homeHits.append(line)
+ }
+ const footer=document.createElement(matches.length?'button':'p')
+ footer.textContent=matches.length?'View all matches ('+matches.length+') →':dictionary.length?'No matches found.':homeQuery.dataset.failed?'Dictionary unavailable.':'Loading dictionary…'
+ if(matches.length)footer.onclick=()=>openMatch(q)
+ homeHits.append(footer)
+}
+homeQuery.oninput=previewMatches
+document.getElementById('homeLookup').onsubmit=e=>{e.preventDefault();if(homeQuery.value.trim())openMatch(homeQuery.value.trim())}
+const recentSearches=(()=>{
+ const key='sj.recent.v1',norm=q=>q.trim().normalize('NFC').toLowerCase()
+ let entries=[],active=null
+ try{entries=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>typeof x?.q==='string'&&x.q.trim())}catch{}
+ function persist(){
+  entries=[...entries.filter(x=>x.pin),...entries.filter(x=>!x.pin).slice(0,10)]
+  try{localStorage.setItem(key,JSON.stringify(entries))}catch{}
+ }
+ function remember(raw){
+  const q=raw.trim();if(!q)return
+  const old=entries.find(x=>norm(x.q)===norm(q))
+  entries=entries.filter(x=>x!==old);entries.unshift({q,pin:!!old?.pin});persist()
+ }
+ function close(){
+  if(!active)return
+  active.panel.hidden=true;active.input.setAttribute('aria-expanded','false');active=null
+ }
+ function attach(input){
+  const panel=document.createElement('div')
+  panel.className='recentBox';panel.id=input.id+'History';panel.hidden=true
+  input.insertAdjacentElement('afterend',panel)
+  input.setAttribute('aria-controls',panel.id);input.setAttribute('aria-expanded','false')
+  const state={input,panel}
+  function button(text,label,fn){
+   const b=document.createElement('button');b.type='button';b.textContent=text;b.setAttribute('aria-label',label);b.onclick=fn;return b
+  }
+  function show(){
+   close();if(!entries.length)return
+   active=state;panel.replaceChildren()
+   const heading=document.createElement('div');heading.className='recentTitle';heading.textContent='Recent searches'
+   heading.append(button('Clear recent','Clear unstarred searches',()=>{entries=entries.filter(x=>x.pin);persist();show()}))
+   panel.append(heading)
+   for(const item of entries){
+    const row=document.createElement('div');row.className='recentItem'
+    const lookup=button(item.q,'Search '+item.q,()=>{close();input.blur();openMatch(item.q)})
+    const exact=dictionary.filter(d=>[d.hanzi,d.pinyin,d.english].some(v=>v&&norm(v)===norm(item.q)))
+    const hanzi=exact.filter(d=>norm(d.hanzi)===norm(item.q))
+    const match=hanzi.length===1?hanzi[0]:exact.length===1?exact[0]:null
+    const star=match?vocab.action(match,{},true):button('☆','Choose a word to save for '+item.q,()=>lookup.click())
+    const pin=button(item.pin?'Unpin':'Pin','Toggle search pin for '+item.q,()=>{item.pin=!item.pin;persist();show()})
+    pin.className='pin'
+    row.append(lookup,star,pin,button('×','Remove '+item.q,()=>{entries=entries.filter(x=>x!==item);persist();show()}));panel.append(row)
+   }
+   panel.hidden=false;input.setAttribute('aria-expanded','true')
+  }
+  input.addEventListener('focus',show);input.addEventListener('click',show)
+  input.addEventListener('input',()=>{if(input.value.trim())close();else show()})
+  input.addEventListener('keydown',e=>{
+   if(e.isComposing||e.keyCode===229)return
+   if(e.key==='Escape'){e.preventDefault();close()}
+   if(e.key==='ArrowDown'&&active===state){e.preventDefault();panel.querySelector('.recentItem button')?.focus()}
+   if(e.key==='Enter'&&input!==homeQuery){e.preventDefault();remember(input.value);close();input.blur()}
+  })
+  input.addEventListener('blur',()=>{if(active!==state&&input.value.trim()&&(input!==homeQuery||dictionary.some(d=>[d.hanzi,d.english,d.pinyin].some(v=>norm(v||'')===norm(input.value)))))remember(input.value)})
+  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){input.focus();close()}})
+ }
+ attach(homeQuery);attach(document.getElementById('searchInput'))
+ function outside(e){if(active&&e.target!==active.input&&!active.panel.contains(e.target))close()}
+ document.addEventListener('pointerdown',outside,true);document.addEventListener('focusin',outside)
+ return {remember,close}
+})()
 
-</body>
-</html>
+document.getElementById('rl').options[0].hidden=true
+/* Start the application */
+load().then(previewMatches).catch(()=>{sheetState="failed";filterTopics();show(0);homeQuery.dataset.failed="1";previewMatches();document.getElementById("results").textContent="Class dictionary unavailable. You can still add words in Online finds."});
+</script>
+</body></html>
