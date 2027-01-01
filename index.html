@@ -1792,9 +1792,9 @@ $('readBtn').onclick=()=>{clearTimeout(delay);stop();pg=0;$('rq').value='';$('rs
  options(false);showSection('reading');if(book)draw();window.scrollTo(0,0)}
 new MutationObserver(()=>{if($('reading').style.display==='none')stop()}).observe($('reading'),{attributes:true,attributeFilter:['style']})
 function openBook(i,entry=books[i]){
- ++request;active=String(i);
+ ++request;active=String(i);audioExpiry=0;
  stop();a.removeAttribute('src');a.load();URL.revokeObjectURL(src);src='';$('ra').value=''
- book=entry;collect(i,entry);$('episode').textContent=book.title;$('episodesub').textContent=book.passages.length.toLocaleString()+' passages · Start reading';$('rl').value=i;$('rq').value='';$('rs').checked=false;$('rbody').hidden=false;a.hidden=true;$('rStop').hidden=true;pg=0;store('last',i);draw()
+ book=entry;collect(i,entry);$('episode').textContent=book.title;$('episodesub').textContent=book.passages.length.toLocaleString()+' passages · Start reading';$('rl').value=i;$('rq').value='';$('rs').checked=false;$('rbody').hidden=false;a.hidden=true;$('rStop').hidden=true;pg=0;store('last',i);draw();prepareAudio()
 }
 function add(o){$('rl').add(new Option('Private · '+o.title,books.length));books.push(o)}
 const hosted=new Map()
@@ -1857,12 +1857,36 @@ $('ri').onchange=async ev=>{
  openBook(i)
  }catch(e){msg('Import failed. '+e.message)}ev.target.value=''
 }
-$('ra').onchange=()=>{let f=$('ra').files[0];if(f){stop();URL.revokeObjectURL(src);a.src=src=URL.createObjectURL(f);a.hidden=false;$('rStop').hidden=false;msg('')}}
+let audioTicket=0, audioExpiry=0
+function clearRemote(){
+ ++audioTicket
+ if(!audioExpiry)return
+ stop();a.removeAttribute('src');a.load();src='';audioExpiry=0
+ a.hidden=true;$('rStop').hidden=true
+}
+async function prepareAudio(){
+ const ticket=++audioTicket
+ if(active!=='web-607'||!user||!client||src.startsWith('blob:'))return
+ const owner=user.id
+ try{
+  const {data,error}=await client.storage.from('podcast-audio').createSignedUrl('607.mp3',21600)
+  if(ticket!==audioTicket||owner!==user?.id||active!=='web-607'||src.startsWith('blob:'))return
+  if(error||!data?.signedUrl)throw Error()
+  a.preload='metadata';audioExpiry=Date.now()+21540000
+  a.src=src=data.signedUrl;a.hidden=false;$('rStop').hidden=false
+ }catch{if(ticket===audioTicket)msg('Episode 607 audio unavailable. Check Storage permissions or choose a local file.')}
+}
+a.addEventListener('error',()=>{if(audioExpiry&&src){clearRemote();msg('Audio unavailable. Tap the timestamp to retry or choose a local file.')}})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&audioExpiry&&Date.now()>audioExpiry&&a.paused)prepareAudio()})
+$('ra').onchange=()=>{let f=$('ra').files[0];if(f){++audioTicket;audioExpiry=0;stop();URL.revokeObjectURL(src);a.src=src=URL.createObjectURL(f);a.hidden=false;$('rStop').hidden=false;msg('')}}
 function speed(){a.playbackRate=+$('rateR').value}
 $('rateR').onchange=speed;a.onloadedmetadata=speed
 function play(){a.currentTime=start;speed();a.play().catch(()=>msg('Check the selected audio file.'))}
 function clip(i){
- stop();if(!src){msg('Choose the matching audio file above first.');$('ra').click();return}
+ stop();if(active==='web-607'&&user&&(!src||(audioExpiry&&Date.now()>audioExpiry))){
+ msg('Connecting to episode 607…');prepareAudio().then(()=>{if(audioExpiry&&Date.now()<audioExpiry)msg('Audio ready. Tap the timestamp again.')});return
+ }
+ if(!src){msg('Choose the matching audio file above first.');$('ra').click();return}
  start=book.passages[i].startSeconds;end=book.passages[i+1]?.startSeconds??a.duration;left=+$('repeatR').value;play()
 }
 function finish(){if(end===null)return;a.pause();if(--left>0)timer=setTimeout(play,1500);else end=null}
@@ -1934,7 +1958,9 @@ async function syncNow(){
  finally{busy=false;if(again){again=false;setTimeout(syncNow,200)}}
 }
 function session(u){
+ if(!u)clearRemote()
  user=u
+ if(u)prepareAudio()
  $('cloudLogin').hidden=!!user;$('cloudActions').hidden=!user
  $('cloudEmail').textContent=user?.email||''
  if(user){report('Connecting…');syncNow()}else report('Sign in to merge saved sentences from this browser.')
