@@ -835,7 +835,8 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
 #cardNav .gradeRow button:last-child{background:#bad9ff;color:#133e76}
 #cardNav button:active{filter:brightness(.85)}
 #deckTools{width:min(340px,92vw);max-height:85svh;box-sizing:border-box;background:#1b2b43;color:white;border:1px solid #3e536d;border-radius:20px;padding:12px 18px}
-#deckTools::backdrop{background:#061122aa}
+#deckTools{position:fixed;inset:auto;margin:0;overflow:auto;overscroll-behavior:contain;box-shadow:0 18px 50px #0007}
+#deckTools::backdrop{background:rgba(4,10,23,.89)}
 #deckTools h3{font:600 13px system-ui;color:#9ce5db;margin:10px 8px 4px;text-align:left}
 #deckTools button,#backReview{border:none;background:transparent;color:#f3f7ff;text-align:left;display:block;font:500 16px system-ui;width:100%;min-height:44px;padding:8px;cursor:pointer;border-radius:10px}
 #deckTools button:hover{background:#304461}
@@ -843,6 +844,13 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
 #deckTools .dismiss{text-align:right;color:#a6eae3}
 #flashcardSection [hidden]{display:none!important}
 @media(max-width:540px){.deckBar #status{font-size:12px}.deckBar #flashcardCategoryFilter{max-width:40%}#flashcardSection .deckBar,#cardNav,.gradeRow{gap:5px}#cardNav .step{flex-basis:44px}#cardNav .reviewMiddle button{font-size:14px}}
+</style><style>
+#wmast #deckMore{grid-column:3;grid-row:1;justify-self:end;width:46px;height:44px;letter-spacing:2px;font-size:17px;color:#dceaff;border-radius:14px}
+#wmast #deckMore:hover,#wmast #deckMore:focus-visible{background:#ffffff1a}
+#deckTools [hidden]{display:none!important}
+#deckTools #deckOnly{border-bottom:1px solid #ffffff24;padding-bottom:6px}
+#deckTools #deckOnly button{line-height:1.2}
+.deckBar #status{text-align:right}
 </style></head>
 
 <body class="homeOn">
@@ -850,7 +858,19 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
 <!-- =======================================================
      APP HEADER
      ======================================================= -->
-<div id=wmast><button id=goHome lang="zh" aria-label="中文词典 · 返回首页">中文词典</button></div>
+<div id=wmast><button id=goHome lang="zh" aria-label="中文词典 · 返回首页">中文词典</button><button id="deckMore" aria-label="Study menu" aria-controls="deckTools" aria-haspopup="dialog" onclick="openDeckOptions()">•••</button></div>
+<dialog id="deckTools" aria-label="Study menu">
+<div id="deckOnly"><div id="cardActions"><h3>This card</h3>
+<button onclick="bury()">Bury today</button>
+<button onclick="suspend()">Suspend card</button></div>
+<h3>Manage cards</h3>
+
+<button onclick="enterUnsuspendMode()">Review suspended cards</button>
+<button id="resetDeck" onclick="resetSRS()">Reset SRS progress</button>
+</div><h3>Study tools</h3><button class="openWords">Saved Words</button><button class="onlineOpen">Online finds</button><button class="sentenceLink">Saved Sentences</button>
+<button onclick="document.getElementById('syncButton').click()">Cloud sync</button>
+<button class="dismiss">Close</button>
+</dialog>
 
 <!-- Main app navigation -->
 <div class="mode-buttons" hidden>
@@ -865,7 +885,7 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
      Search vocabulary and filter results by parent topic.
      ===================================================== -->
 <section id="reading" style="display:none">
-<div id=toolbar><div class=studyHead><h2>Reading<span lang=zh>阅读</span></h2><button class=openWords>Saved Words</button><button class=onlineOpen>Online finds</button></div>
+<div id=toolbar><div class=studyHead><h2>Reading<span lang=zh>阅读</span></h2></div>
 <div class=strip><select id=rl aria-label="Reading library"><option value="" disabled>Choose transcript</option></select><button id=rStop hidden>Stop</button><button id=tools aria-expanded=false aria-controls=options>Options</button></div>
 <div id=options hidden><button onclick="document.getElementById('goHome').click()">← Home</button>
 <div class=bar><input type=search id=rq placeholder="Search transcript"><label><input type=checkbox id=rs> ★ Saved</label></div>
@@ -894,7 +914,7 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
 <button id=sentences class="wide sentenceTile"><b>Saved Sentences</b><span id=sc>Star a passage in Reading</span><span lang=zh-Hans id=featuredZh hidden></span><span id=featuredPy hidden></span><i>→</i></button>
 </div><button id=syncButton>Cloud sync</button></section>
 <div id="dictionarySection" style="display:none">
-    <div class="search-container studyPanel"><div class=studyHead><h2>Dictionary<span lang=zh>词典</span></h2><button class=openWords>Saved Words</button><button class=onlineOpen>Online finds</button></div>
+    <div class="search-container studyPanel"><div class=studyHead><h2>Dictionary<span lang=zh>词典</span></h2></div>
         <div class="search-row">
             <input id="searchInput"
                    aria-label="Dictionary search" placeholder="Hanzi, Pinyin or English"
@@ -918,7 +938,7 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
 <div id="browseSection" style="display:none;">
     <div class="browse-wrapper">
         <div id="categoryBrowseView">
-            <div class=studyPanel><div class=studyHead><h2>Topics<span lang=zh>主题</span></h2><button class=openWords>Saved Words</button><button class=onlineOpen>Online finds</button></div><input type=search id=topicQuery aria-label="Filter topics" placeholder="Find a topic"><div class=sheetMessage>Loading topics…</div></div>
+            <div class=studyPanel><div class=studyHead><h2>Topics<span lang=zh>主题</span></h2></div><input type=search id=topicQuery aria-label="Filter topics" placeholder="Find a topic"><div class=sheetMessage>Loading topics…</div></div>
             <div id="categoryGrid" class="category-grid"></div>
         </div>
 
@@ -947,18 +967,9 @@ body .wordAction[aria-pressed=true],#wordsDialog .favorite[aria-pressed=true],#r
         <div class="deckBar">
 <select id="flashcardCategoryFilter" aria-label="Study topic"><option value="">All Topics</option></select>
 <div id="status"></div>
-<button id="deckMore" aria-label="Card options" aria-haspopup="dialog" onclick="document.getElementById('deckTools').showModal()">•••</button>
+
 </div>
-<dialog id="deckTools" aria-label="Card options">
-<div id="cardActions"><h3>This card</h3>
-<button onclick="bury()">Bury today</button>
-<button onclick="suspend()">Suspend card</button></div>
-<h3>Study tools</h3>
-<button class="openWords">Saved Words</button><button class="onlineOpen">Online finds</button>
-<button onclick="enterUnsuspendMode()">Review suspended cards</button>
-<button id="resetDeck" onclick="resetSRS()">Reset SRS progress</button>
-<button class="dismiss">Close</button>
-</dialog>
+
 <button hidden id="backReview" onclick="buildSession();show(0)">← Return to review</button>
 <div class="flashcard" onclick="flipCard()"><div id=cardStar></div>
             <div id="front" class="card-front">Loading...</div>
@@ -1768,6 +1779,30 @@ document.getElementById("flashcardCategoryFilter").addEventListener("change", e 
     show(0);
 });
 
+function centerDeckOptions(){
+ const menu=document.getElementById('deckTools')
+ if(!menu.open)return
+ const rect=document.querySelector('#flashcardSection .flashcard').getBoundingClientRect()
+ const view=window.visualViewport
+ const w=view?.width??innerWidth,h=view?.height??innerHeight
+ const card=rect.width&&rect.height?rect:{width:w,height:h,left:view?.offsetLeft||0,top:view?.offsetTop||0}
+ menu.style.maxWidth=Math.max(1,w-24)+'px'
+ menu.style.maxHeight=Math.max(1,h-24)+'px'
+ const place=(center,size,span,origin)=>Math.max(origin+12,Math.min(center-size/2,origin+span-size-12))+'px'
+ menu.style.left=place(card.left+card.width/2,menu.offsetWidth,w,view?.offsetLeft||0)
+ menu.style.top=place(card.top+card.height/2,menu.offsetHeight,h,view?.offsetTop||0)
+}
+function openDeckOptions(){
+ const menu=document.getElementById('deckTools')
+ document.getElementById('deckOnly').hidden=document.getElementById('flashcardSection').style.display==='none'
+ menu.showModal()
+ menu.scrollTop=0
+ centerDeckOptions()
+}
+window.addEventListener('resize',centerDeckOptions)
+window.addEventListener('scroll',centerDeckOptions,{passive:true})
+window.visualViewport?.addEventListener('resize',centerDeckOptions)
+window.visualViewport?.addEventListener('scroll',centerDeckOptions)
 document.getElementById('deckTools').addEventListener('click',function(e){
  if(e.target.closest('button')||e.target===this)this.close()
 },true)
