@@ -1851,12 +1851,14 @@ function validate(o){
  if(typeof o?.title!=='string'||!o.title.trim()||!Array.isArray(o.passages)||!o.passages.length||o.passages.length>20000)throw Error('Expected a title and 1–20,000 passages.')
  let prev=-1
  for(const p of o.passages){
+ if(p.endSeconds!=null&&(!Number.isFinite(p.endSeconds)||p.endSeconds<=p.startSeconds))throw Error('Invalid passage end time.')
  if(!Number.isFinite(p.startSeconds)||p.startSeconds<prev||typeof p.hanzi!=='string'||!p.hanzi.trim()||typeof p.pinyin!=='string'||typeof p.english!=='string')throw Error('Check Hanzi, Pinyin, English and chronological startSeconds.')
  prev=p.startSeconds
  }
  return o
 }
-function stop(){clearTimeout(timer);end=null;a.pause()}
+let clipCheck
+function stop(){clearTimeout(clipCheck);clearTimeout(timer);end=null;a.pause()}
 $('rStop').onclick=stop
 $('readBtn').onclick=()=>{clearTimeout(delay);stop();pg=0;$('rq').value='';$('rs').checked=false
  options(false);showSection('reading');if(book)draw();window.scrollTo(0,0)}
@@ -1957,10 +1959,18 @@ function clip(i){
  msg('Connecting to episode 607…');prepareAudio().then(()=>{if(audioExpiry&&Date.now()<audioExpiry)msg('Audio ready. Tap the timestamp again.')});return
  }
  if(!src){msg('Choose the matching audio file above first.');$('ra').click();return}
- start=book.passages[i].startSeconds;end=book.passages[i+1]?.startSeconds??a.duration;left=+$('repeatR').value;play()
+ start=book.passages[i].startSeconds;end=book.passages[i].endSeconds??book.passages[i+1]?.startSeconds??a.duration;left=+$('repeatR').value;play()
 }
-function finish(){if(end===null)return;a.pause();if(--left>0)timer=setTimeout(play,1500);else end=null}
-a.onended=finish;setInterval(()=>{if(end!==null&&!a.paused&&a.currentTime>=end)finish()},45)
+function finish(){if(end===null)return;clearTimeout(clipCheck);clearTimeout(timer);a.pause();if(--left>0)timer=setTimeout(play,1500);else end=null}
+function checkClip(){
+ clearTimeout(clipCheck)
+ if(end===null||a.paused)return
+ const ms=(end-a.currentTime)*1000/a.playbackRate
+ if(ms<=0){finish();return}
+ clipCheck=setTimeout(checkClip,Math.max(5,Math.min(160,ms-8)))
+}
+for(const event of ['playing','seeked','ratechange','timeupdate'])a.addEventListener(event,checkClip)
+a.onended=finish
 let saved=get('sentenceIndex',[])
 if(!Array.isArray(saved))saved=[]
 // Personal sentence sync. Existing book storage remains the offline reader cache.
